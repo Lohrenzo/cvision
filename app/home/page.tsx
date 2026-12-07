@@ -1,5 +1,5 @@
-import FeatureCards from "@/components/feature-cards"
-import CVAnalysisForm from "@/components/cv-analysis-form"
+import FeatureCards from "@/components/feature-cards";
+import CVAnalysisForm from "@/components/cv-analysis-form";
 
 /** Signed-in home page. The proxy (proxy.ts) already redirects signed-out visitors. */
 export default function CVAnalyzer() {
@@ -8,7 +8,7 @@ export default function CVAnalyzer() {
       <div className="mx-auto max-w-4xl">
         <div className="mb-12 text-center">
           <h1 className="mb-4 text-4xl font-semibold tracking-tight text-balance">
-            Analyze Your CV with <span className="text-brand">AI Precision</span>
+            Analyze Your CV with AI Precision
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground text-pretty">
             Get detailed insights on how well your CV matches job requirements
@@ -19,5 +19,5 @@ export default function CVAnalyzer() {
         <CVAnalysisForm />
       </div>
     </div>
-  )
+  );
 }

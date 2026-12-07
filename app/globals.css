@@ -61,7 +61,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -92,7 +93,9 @@
 @property --progress-dash-animation {
   syntax: "*";
   inherits: false;
-  initial-value: , progress-dash 3s ease-in-out infinite;
+  initial-value:
+    ,
+    progress-dash 3s ease-in-out infinite;
 }
 
 progress.loading-spinner:indeterminate::-webkit-progress-bar,
@@ -128,9 +131,8 @@ progress.loading-spinner:indeterminate {
     transparent calc(100% - var(--thickness)),
     black calc(100% - var(--thickness))
   );
-  animation:
-    progress-spin var(--_used-spinner-duration) linear infinite
-    var(--progress-dash-animation, );
+  animation: progress-spin var(--_used-spinner-duration) linear infinite
+    var(--progress-dash-animation,);
 
   @media (forced-colors: active) {
     forced-color-adjust: none;
@@ -212,7 +214,6 @@ progress.loading-spinner:indeterminate {
 
 /* Scroll Bar End */
 
-
 /* Modal dialogs: keep scrolling inside the dialog or over the backdrop from moving the page */
 dialog:modal {
   overscroll-behavior: contain;
@@ -226,7 +227,9 @@ dialog::backdrop {
    Closing is instant; an exit animation would need extra script in Firefox and Safari. */
 dialog.document-viewer[open] {
   opacity: 1;
-  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+  transition:
+    opacity 0.2s ease-out,
+    transform 0.2s ease-out;
 
   @starting-style {
     opacity: 0;
