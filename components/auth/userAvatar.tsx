@@ -41,7 +41,10 @@ export default function UserAvatar({ session }: { session: any }) {
 
   if (status === "loading")
     return (
-      <div className="size-9 rounded-full border border-input bg-muted" aria-hidden="true" />
+      <div
+        className="size-9 rounded-full border border-input bg-muted"
+        aria-hidden="true"
+      />
     );
   if (!session?.user) return null;
 
@@ -55,22 +58,23 @@ export default function UserAvatar({ session }: { session: any }) {
         aria-label="Account menu"
         className="rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-      <img
-        className="size-9 rounded-full border border-input object-cover transition-colors hover:border-brand"
-        width={36}
-        height={36}
-        src={
-          session.user.image ??
-          `https://avatar.iran.liara.run/username?username=${session.user.first_name}+${session.user.last_name}`
-        }
-        alt=""
-      />
+        <img
+          className="size-9 rounded-full border border-input object-cover transition-colors hover:border-brand"
+          width={36}
+          height={36}
+          src={session.user.image || "/placeholder-user.jpg"}
+          alt=""
+        />
       </button>
       {isOpen && (
         <div className="absolute right-0 top-12 z-30 grid min-w-56 grid-cols-1 rounded-lg border border-border bg-card shadow-[0_10px_40px_rgba(0,0,0,0.8)]">
           <div className="w-full border-b border-border px-4 py-3 text-left text-sm">
-            <p className="font-medium text-foreground">{session.user.username}</p>
-            <p className="truncate text-muted-foreground">{session.user.email}</p>
+            <p className="font-medium text-foreground">
+              {session.user.username}
+            </p>
+            <p className="truncate text-muted-foreground">
+              {session.user.email}
+            </p>
           </div>
           <div className="grid w-full grid-cols-1 gap-1 p-2 text-sm">
             <Link

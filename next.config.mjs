@@ -26,8 +26,6 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  // pdf-parse loads pdf.js at runtime, so keep it out of the server bundle
-  serverExternalPackages: ["pdf-parse"],
   // Don't advertise the framework in an X-Powered-By header
   poweredByHeader: false,
   async headers() {

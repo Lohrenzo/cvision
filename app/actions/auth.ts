@@ -2,7 +2,7 @@
 import { AuthError } from "next-auth"
 import { unstable_rethrow } from "next/navigation"
 import { z } from "zod"
-import { auth, signIn, signOut } from "@/auth"
+import { auth, signIn } from "@/auth"
 import { getUserByEmail, isUsernameTaken, updateUser } from "@/utils/db"
 import { signInSchema, signUpSchema } from "@/lib/zod"
 
@@ -127,17 +127,6 @@ export async function authenticateWithGoogle() {
   await signIn("google", {
     redirectTo: "/home",
   });
-}
-
-
-/**
- * Signout action handler
- *
- * @returns Redirects to the login page
- */
-export async function handleSignOut() {
-  await signOut()
-  // redirect('/auth/login')
 }
 
 /**
