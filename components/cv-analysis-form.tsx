@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FileText, Binoculars } from "lucide-react";
 import CvUploader from "@/components/cv-uploader";
 import { CVAnalysis } from "@/app/components/cv-analysis";
 
@@ -49,13 +48,14 @@ export default function CVAnalysisForm() {
         window.location.href = "/auth/signin";
         return;
       }
-      if (!response.ok) throw new Error("Analysis failed");
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
+      // The server's message explains limits ("try again in 20 minutes") and too-long input
+      if (!response.ok) throw new Error(result.error || "Analysis failed. Please try again.");
       toast.success("CV Analysis Complete");
       setAnalysis(result);
     } catch (error) {
       console.error("Analysis failed:", error);
-      alert("Analysis failed. Please try again.");
+      toast.error(error instanceof Error ? error.message : "Analysis failed. Please try again.");
     } finally {
       setIsAnalyzing(false);
     }
@@ -84,9 +84,8 @@ export default function CVAnalysisForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-foreground flex items-center gap-2">
-          <FileText className="h-5 w-5" />
-          CV Analysis Setup
+        <CardTitle className="text-foreground">
+          Analyse your CV
         </CardTitle>
         <CardDescription className="text-muted-foreground">
           Provide job details and your CV for comprehensive analysis
@@ -157,10 +156,7 @@ export default function CVAnalysisForm() {
               Analyzing CV...
             </>
           ) : (
-            <>
-              <Binoculars className="h-5 w-5 mr-2" />
-              Analyze CV
-            </>
+            "Analyse CV"
           )}
         </Button>
       </CardContent>

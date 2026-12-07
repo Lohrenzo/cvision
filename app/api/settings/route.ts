@@ -1,6 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { checkFailures, clearFailures, recordFailure, tooManyRequests } from "@/lib/rate-limit"
 import { auth } from "@/auth"
-import { getUserProfileById, resetPassword } from "@/utils/db"
+import { passwordChangeSchema } from "@/lib/zod"
+import { getUserById, getUserProfileById, resetPassword } from "@/utils/db"
 
 /**
  * Account Settings Data API Route
@@ -24,12 +26,15 @@ export async function GET(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 })
     }
+    // Google-only accounts have no password: the page uses this to choose
+    // what to ask for when changing the password or deleting the account
+    const hasPassword = !!(await getUserById(user.id))?.password
 
     // Get user's CV analysis history
     // const analyses = await getUserAnalyses(session.userId, 10) // Get last 10 analyses
 
     // Return dashboard data
-    return NextResponse.json(user)
+    return NextResponse.json({ ...user, hasPassword })
     // analyses: analyses.map((analysis) => ({
     //   id: analysis.id,
     //   job_role: analysis.job_role,
@@ -60,20 +65,32 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 })
     }
 
-    // Parse request body
-    const { currentPassword, newPassword } = await request.json()
+    const userId = session.user.id as string
+    // Wrong current passwords count towards a lockout (shared with account deletion)
+    const lockout = await checkFailures("passwordCheck", userId)
+    if (!lockout.ok) return tooManyRequests(lockout)
 
-    // Validate input (basic example, expand as needed)
-    if (currentPassword && typeof currentPassword !== "string" || newPassword && typeof newPassword !== "string") {
-      return NextResponse.json({ error: "Invalid password format" }, { status: 400 })
+    // The new password must meet the same rules as at sign-up (the form checks too, but
+    // requests can be sent without the form)
+    const parsed = passwordChangeSchema.safeParse(await request.json().catch(() => null))
+    if (!parsed.success) {
+      const message = parsed.error.issues.find((issue) => issue.path[0] === "newPassword")?.message
+      return NextResponse.json({ error: message ?? "Invalid password format" }, { status: 400 })
     }
+    const { currentPassword, newPassword } = parsed.data
 
     // Update user password in database
-    const updatedUser = await resetPassword(
-      session.user.id as string,
-      currentPassword,
-      newPassword,
-    )
+    let updatedUser
+    try {
+      updatedUser = await resetPassword(userId, currentPassword, newPassword)
+    } catch (error) {
+      if (error instanceof Error && error.message === "Current password is incorrect") {
+        await recordFailure("passwordCheck", userId)
+        return NextResponse.json({ error: "Your current password is incorrect" }, { status: 403 })
+      }
+      throw error
+    }
+    await clearFailures("passwordCheck", userId)
 
     // Return updated profile
     return NextResponse.json(updatedUser)

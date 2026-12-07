@@ -59,6 +59,42 @@ export async function getUserByEmail(email: string) {
 }
 
 /**
+ * Get a user by id, including the password hash (server-side use only)
+ *
+ * @param id - User ID
+ * @returns User object if found, otherwise null
+ */
+export async function getUserById(id: string) {
+    return prisma.user.findUnique({ where: { id } })
+}
+
+/**
+ * Check that a user still exists (used to end sessions of deleted accounts)
+ *
+ * @param id - User ID
+ */
+export async function userExists(id: string): Promise<boolean> {
+    const user = await prisma.user.findUnique({ where: { id }, select: { id: true } })
+    return user !== null
+}
+
+/**
+ * Permanently delete a user and everything linked to them
+ *
+ * Linked Google accounts and sessions are removed by the schema's onDelete: Cascade.
+ * Verification tokens aren't linked by id, so they're removed by email.
+ *
+ * @param id - User ID
+ * @param email - The user's email address
+ */
+export async function deleteUserAccount(id: string, email: string) {
+    await prisma.$transaction([
+        prisma.verificationToken.deleteMany({ where: { identifier: email } }),
+        prisma.user.delete({ where: { id } }),
+    ])
+}
+
+/**
  * Check whether a username is already taken
  *
  * @param username - Username (already lower-cased)

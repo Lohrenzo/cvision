@@ -4,9 +4,10 @@ import Google from "next-auth/providers/google"
 import Credentials from "next-auth/providers/credentials"
 import type { Provider } from "next-auth/providers"
 import { PrismaAdapter } from "@auth/prisma-adapter"
-import { createUser, getUserByEmail, hashPassword, verifyPassword } from "./utils/db"
+import { createUser, getUserByEmail, hashPassword, userExists, verifyPassword } from "./utils/db"
 import { signInSchema, signUpSchema } from "@/lib/zod"
 import { prisma } from "@/prisma"
+import { checkFailures, clearFailures, clientIp, consume, recordFailure } from "@/lib/rate-limit"
 
 // Extend NextAuth types to include first_name and last_name
 declare module "next-auth" {
@@ -67,12 +68,30 @@ const providers: Provider[] = [
 
                 console.log("Validated email:", email)
 
+                // Lock out after repeated failures: per account (someone guessing one person's
+                // password) and per IP (someone trying one password against many accounts).
+                // This runs here, not only in the form action, because Auth.js also accepts
+                // sign-ins posted straight to /api/auth/callback/credentials-signin.
+                const accountKey = email.trim().toLowerCase()
+                const ip = clientIp(request.headers)
+                const [byAccount, byIp] = await Promise.all([
+                    checkFailures("signInEmail", accountKey),
+                    checkFailures("signInIp", ip),
+                ])
+                if (!byAccount.ok || !byIp.ok) {
+                    throw new Error("Too many sign-in attempts")
+                }
+                const fail = async () => {
+                    await Promise.all([recordFailure("signInEmail", accountKey), recordFailure("signInIp", ip)])
+                    throw new Error("Invalid credentials")
+                }
+
                 // Get user by email (without password comparison here)
                 const user = await getUserByEmail(email)
 
                 if (!user) {
                     console.log("User not found for email:", email)
-                    throw new Error("Invalid credentials")
+                    return await fail()
                 }
 
                 // console.log("User found:", { id: user.id, email: user.email })
@@ -85,8 +104,9 @@ const providers: Provider[] = [
 
                 if (!isValidPassword) {
                     console.log("Invalid password for user:", email)
-                    throw new Error("Invalid credentials")
+                    return await fail()
                 }
+                await clearFailures("signInEmail", accountKey)
 
                 console.log("Authentication successful for user:", email)
 
@@ -121,9 +141,15 @@ const providers: Provider[] = [
             password: { type: "password", label: "Password" },
             dob: { type: "date", label: "Date of Birth" },
         },
-        authorize: async (credentials) => {
+        authorize: async (credentials, request) => {
             try {
                 console.log("Sign-up attempt:", { email: credentials?.email, username: credentials?.username })
+
+                // Limits scripted account creation (each new account gets its own AI allowance)
+                const limit = await consume("signUpIp", clientIp(request.headers))
+                if (!limit.ok) {
+                    throw new Error("Too many sign-ups")
+                }
 
                 const { first_name, last_name, email, username, password, dob } = await signUpSchema.parseAsync(credentials)
 
@@ -208,6 +234,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 token.first_name = user.first_name
                 token.last_name = user.last_name
                 token.username = user.username
+                return token
+            }
+            // The account was deleted (here or on another device): end this session too
+            if (token.sub && !(await userExists(token.sub))) {
+                return null
             }
             return token
         },

@@ -212,3 +212,38 @@ progress.loading-spinner:indeterminate {
 
 /* Scroll Bar End */
 
+
+/* Modal dialogs: keep scrolling inside the dialog or over the backdrop from moving the page */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Document pop-out (CV and cover letter preview): fades and grows in over a blurred page.
+   Closing is instant; an exit animation would need extra script in Firefox and Safari. */
+dialog.document-viewer[open] {
+  opacity: 1;
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1);
+
+    @starting-style {
+      transform: scale(0.97);
+    }
+  }
+}
+dialog.document-viewer[open]::backdrop {
+  transition: opacity 0.2s ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+}

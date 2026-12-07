@@ -4,7 +4,7 @@ import toast from "react-hot-toast"
 
 import { TabsContent } from "@/components/ui/tabs"
 import { Input } from "@/components/ui/input"
-import { Upload } from "lucide-react"
+import { FileArrowUpIcon } from "@phosphor-icons/react/ssr"
 
 interface Props {
     cvFile: File | null
@@ -140,7 +140,7 @@ export default function CvUploader({ cvFile, setCvFile, setCvText }: Props) {
     return (
         <TabsContent value="upload" className="space-y-2">
             <div className="border-2 border-dashed border-input rounded-lg p-8 text-center bg-background">
-                <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" aria-hidden="true" />
+                <FileArrowUpIcon className="size-10 text-muted-foreground mx-auto mb-4" aria-hidden="true" />
                 <div className="space-y-2">
                     <label htmlFor={inputId} className="block text-foreground">
                         Upload your CV

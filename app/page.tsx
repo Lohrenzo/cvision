@@ -1,14 +1,14 @@
 import Image from "next/image"
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { Target, TrendingUp, Zap } from "lucide-react"
+import { ListChecksIcon, MagnifyingGlassIcon, PencilSimpleLineIcon } from "@phosphor-icons/react/ssr"
 import { auth } from "@/auth"
 import DotMatrixBackground from "@/components/dot-matrix-background"
 
 const features = [
-  { icon: Target, title: "Job matching", text: "See how well your CV fits a specific role." },
-  { icon: TrendingUp, title: "Skill gaps", text: "Find the skills and keywords you're missing." },
-  { icon: Zap, title: "AI rewrite", text: "Get a tailored, ready-to-send PDF version." },
+  { icon: ListChecksIcon, title: "Job matching", text: "See how well your CV fits a specific role." },
+  { icon: MagnifyingGlassIcon, title: "Skill gaps", text: "Find the skills and keywords you're missing." },
+  { icon: PencilSimpleLineIcon, title: "Rewrite", text: "Get a tailored, ready-to-send PDF version." },
 ]
 
 export default async function LandingPage() {
@@ -55,7 +55,7 @@ export default async function LandingPage() {
           <ul className="mt-14 grid gap-3 text-left sm:grid-cols-3">
             {features.map(({ icon: Icon, title, text }) => (
               <li key={title} className="rounded-xl border border-border bg-card/90 p-4">
-                <Icon className="mb-3 size-5 text-brand" aria-hidden="true" />
+                <Icon className="mb-3 size-5 text-muted-foreground" aria-hidden="true" />
                 <h2 className="text-sm font-medium">{title}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{text}</p>
               </li>

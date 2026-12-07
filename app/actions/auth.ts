@@ -38,6 +38,8 @@ function authErrorMessage(error: AuthError, fallback: string) {
   const cause = error.cause?.err?.message
   if (cause === "Please sign in with Google") return "This account uses Google. Please continue with Google."
   if (cause === "User already exists with this email") return "An account with this email already exists."
+  if (cause === "Too many sign-in attempts") return "Too many failed sign-in attempts. Please wait 15 minutes and try again."
+  if (cause === "Too many sign-ups") return "Too many accounts have been created from your network. Please try again in an hour."
   return fallback
 }
 

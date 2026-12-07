@@ -15,10 +15,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { User, Lock, Save, Eye, EyeOff, Settings, AtSign } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Loading from "@/components/loading";
 import { handleUpdateUser } from "../actions/auth";
+import { PasswordInput } from "@/components/auth/form-parts";
+import DeleteAccount from "@/components/delete-account";
 import toast from "react-hot-toast";
 
 /**
@@ -32,12 +33,24 @@ import toast from "react-hot-toast";
  * - Success/error feedback
  * - Secure password requirements
  */
+/** Profile returned by GET /api/settings */
+type Profile = {
+  id: string;
+  email: string;
+  username: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  created_at: string;
+  /** false for Google-only accounts */
+  hasPassword: boolean;
+};
+
 export default function SettingsPage() {
   const { data: session, update } = useSession();
   //   if (!session?.user) redirect("/auth/signin");
 
   // User profile state
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Personal info form state
@@ -55,11 +68,6 @@ export default function SettingsPage() {
     confirmPassword: "",
   });
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
-  const [showPasswords, setShowPasswords] = useState({
-    current: false,
-    new: false,
-    confirm: false,
-  });
 
   const router = useRouter();
 
@@ -119,16 +127,6 @@ export default function SettingsPage() {
   };
 
   /**
-   * Toggle password visibility for specific field
-   */
-  const togglePasswordVisibility = (field: "current" | "new" | "confirm") => {
-    setShowPasswords((prev) => ({
-      ...prev,
-      [field]: !prev[field],
-    }));
-  };
-
-  /**
    * Validate personal info form
    */
   const validatePersonalInfo = (): boolean => {
@@ -149,7 +147,8 @@ export default function SettingsPage() {
    * Validate password form
    */
   const validatePasswordForm = (): boolean => {
-    if (!passwordForm.currentPassword) {
+    // Google-only accounts have no current password to check
+    if (user?.hasPassword && !passwordForm.currentPassword) {
       toast.error("Current password is required");
       return false;
     }
@@ -193,7 +192,7 @@ export default function SettingsPage() {
       toast.success("Profile updated successfully!");
 
       // Update local user state
-      setUser(updatedUser as any);
+      setUser((prev) => (prev ? { ...prev, ...updatedUser, created_at: String(updatedUser.created_at) } : prev));
 
       // Update session data
       await update({
@@ -237,8 +236,8 @@ export default function SettingsPage() {
       const data = await response.json();
 
       if (response.ok) {
-        // Update local user state
-        setUser(data);
+        // A Google-only account now has a password too
+        setUser((prev) => (prev ? { ...prev, hasPassword: true } : prev));
 
         // Update session data (optional)
         // await update({
@@ -288,8 +287,7 @@ export default function SettingsPage() {
           {/* Account Overview */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-foreground flex items-center gap-2">
-                <Settings className="h-5 w-5" />
+              <CardTitle className="text-foreground">
                 Account Settings
               </CardTitle>
             </CardHeader>
@@ -314,8 +312,7 @@ export default function SettingsPage() {
           {/* Personal Information */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-foreground flex items-center gap-2">
-                <User className="h-5 w-5" />
+              <CardTitle className="text-foreground">
                 Personal Information
               </CardTitle>
               <CardDescription className="text-muted-foreground">
@@ -359,14 +356,14 @@ export default function SettingsPage() {
                     Username *
                   </Label>
                   <div className="relative">
-                    <AtSign className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground" aria-hidden="true">@</span>
                     <Input
                       id="username"
                       name="username"
                       type="text"
                       value={personalInfo.username}
                       onChange={handlePersonalInfoChange}
-                      className="pl-10"
+                      className="pl-7"
                       required
                     />
                   </div>
@@ -383,10 +380,7 @@ export default function SettingsPage() {
                       Updating...
                     </>
                   ) : (
-                    <>
-                      <Save className="h-4 w-4 mr-2" />
-                      Update Profile
-                    </>
+                    "Update Profile"
                   )}
                 </Button>
               </form>
@@ -396,129 +390,82 @@ export default function SettingsPage() {
           {/* Password Change */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-foreground flex items-center gap-2">
-                <Lock className="h-5 w-5" />
-                Change Password
+              <CardTitle className="text-foreground">
+                {user?.hasPassword ? "Change Password" : "Set a Password"}
               </CardTitle>
               <CardDescription className="text-muted-foreground">
-                Update your password to keep your account secure
+                {user?.hasPassword
+                  ? "Update your password to keep your account secure"
+                  : "You sign in with Google. Add a password to also sign in with your email."}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleChangePassword} className="space-y-4">
-                {/* Current Password */}
-                <div className="space-y-2">
-                  <Label htmlFor="currentPassword" className="text-foreground">
-                    Current Password *
-                  </Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="currentPassword"
-                      name="currentPassword"
-                      type={showPasswords.current ? "text" : "password"}
-                      value={passwordForm.currentPassword}
-                      onChange={handlePasswordChange}
-                      className="pl-10 pr-10"
-                      placeholder="Enter your current password"
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => togglePasswordVisibility("current")}
-                      className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
-                    >
-                      {showPasswords.current ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
+                {/* Hidden username so password managers save the new password for the right account */}
+                <input type="email" name="email" autoComplete="username" value={user?.email ?? ""} readOnly hidden />
 
-                <Separator />
+                {user?.hasPassword && (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="currentPassword" className="text-foreground">
+                        Current Password *
+                      </Label>
+                      <PasswordInput
+                        id="currentPassword"
+                        name="currentPassword"
+                        autoComplete="current-password"
+                        value={passwordForm.currentPassword}
+                        onChange={handlePasswordChange}
+                        required
+                      />
+                    </div>
 
-                {/* New Password */}
+                    <Separator />
+                  </>
+                )}
+
                 <div className="space-y-2">
                   <Label htmlFor="newPassword" className="text-foreground">
                     New Password *
                   </Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="newPassword"
-                      name="newPassword"
-                      type={showPasswords.new ? "text" : "password"}
-                      value={passwordForm.newPassword}
-                      onChange={handlePasswordChange}
-                      className="pl-10 pr-10"
-                      placeholder="Enter your new password"
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => togglePasswordVisibility("new")}
-                      className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
-                    >
-                      {showPasswords.new ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
+                  <PasswordInput
+                    id="newPassword"
+                    name="newPassword"
+                    autoComplete="new-password"
+                    value={passwordForm.newPassword}
+                    onChange={handlePasswordChange}
+                    describedBy="newPasswordHint"
+                    required
+                  />
+                  <p id="newPasswordHint" className="text-xs text-muted-foreground">
                     Must be at least 8 characters long
                   </p>
                 </div>
 
-                {/* Confirm New Password */}
                 <div className="space-y-2">
                   <Label htmlFor="confirmPassword" className="text-foreground">
                     Confirm New Password *
                   </Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="confirmPassword"
-                      name="confirmPassword"
-                      type={showPasswords.confirm ? "text" : "password"}
-                      value={passwordForm.confirmPassword}
-                      onChange={handlePasswordChange}
-                      className="pl-10 pr-10"
-                      placeholder="Confirm your new password"
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => togglePasswordVisibility("confirm")}
-                      className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
-                    >
-                      {showPasswords.confirm ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
+                  <PasswordInput
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    autoComplete="new-password"
+                    value={passwordForm.confirmPassword}
+                    onChange={handlePasswordChange}
+                    required
+                  />
                 </div>
 
-                {/* Change Password Button */}
-                <Button
-                  type="submit"
-                  disabled={isUpdatingPassword}
-                >
+                <Button type="submit" disabled={isUpdatingPassword}>
                   {isUpdatingPassword ? (
                     <>
                       <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2" />
-                      Changing Password...
+                      Saving...
                     </>
+                  ) : user?.hasPassword ? (
+                    "Change Password"
                   ) : (
-                    <>
-                      <Lock className="h-4 w-4 mr-2" />
-                      Change Password
-                    </>
+                    "Set Password"
                   )}
                 </Button>
               </form>
@@ -551,6 +498,9 @@ export default function SettingsPage() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Delete Account */}
+          {user && <DeleteAccount email={user.email} hasPassword={user.hasPassword} />}
         </div>
       </div>
     </div>

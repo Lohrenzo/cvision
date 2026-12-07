@@ -58,3 +58,13 @@ export const signUpSchema = z.object({
 
 export type SignInInput = z.infer<typeof signInSchema>
 export type SignUpInput = z.infer<typeof signUpSchema>
+
+/**
+ * Changing (or, for Google-only accounts, setting) a password. The new password follows the
+ * sign-up rules; the current one is checked against the stored hash, so it only needs a
+ * sensible length cap here (an empty value simply fails that check).
+ */
+export const passwordChangeSchema = z.object({
+    currentPassword: z.string().max(128).default(""),
+    newPassword: signUpSchema.shape.password,
+})

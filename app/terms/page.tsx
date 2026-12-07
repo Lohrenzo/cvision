@@ -19,7 +19,7 @@ export default function TermsPage() {
         <h2>1. What CVision does</h2>
         <p>
           CVision uses artificial intelligence to analyse a CV against a job role or description, point out strengths,
-          gaps and missing keywords, and produce a rewritten version of your CV as a PDF.
+          gaps and missing keywords, and produce a rewritten version of your CV as a PDF or Word document.
         </p>
       </section>
 
@@ -36,7 +36,7 @@ export default function TermsPage() {
         <h2>3. Your content</h2>
         <p>
           You keep ownership of the CVs, job descriptions and other content you submit. You give us permission to
-          process that content only to provide the service to you, including sending it to the AI and PDF providers
+          process that content only to provide the service to you, including sending it to the AI provider
           described in our <Link href="/privacy">Privacy Policy</Link>. Only upload content you have the right to use,
           and avoid including sensitive information you don&apos;t need on a CV.
         </p>

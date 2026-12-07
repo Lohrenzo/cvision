@@ -1,12 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Target, TrendingUp, Zap } from "lucide-react";
+import { ListChecksIcon, MagnifyingGlassIcon, PencilSimpleLineIcon } from "@phosphor-icons/react/ssr";
 
 export default function FeatureCards() {
   return (
     <div className="grid md:grid-cols-3 gap-6 mb-12">
       <Card>
         <CardHeader>
-          <Target className="h-8 w-8 text-brand mb-2" />
+          <ListChecksIcon className="size-6 text-muted-foreground mb-2" aria-hidden="true" />
           <CardTitle className="text-foreground">Job Matching</CardTitle>
         </CardHeader>
         <CardContent>
@@ -17,7 +17,7 @@ export default function FeatureCards() {
       </Card>
       <Card>
         <CardHeader>
-          <TrendingUp className="h-8 w-8 text-brand mb-2" />
+          <MagnifyingGlassIcon className="size-6 text-muted-foreground mb-2" aria-hidden="true" />
           <CardTitle className="text-foreground">Skill Assessment</CardTitle>
         </CardHeader>
         <CardContent>
@@ -28,7 +28,7 @@ export default function FeatureCards() {
       </Card>
       <Card>
         <CardHeader>
-          <Zap className="h-8 w-8 text-green-400 mb-2" />
+          <PencilSimpleLineIcon className="size-6 text-muted-foreground mb-2" aria-hidden="true" />
           <CardTitle className="text-foreground">Improvement Tips</CardTitle>
         </CardHeader>
         <CardContent>

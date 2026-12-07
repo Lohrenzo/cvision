@@ -67,3 +67,17 @@ model VerificationToken {
     @@unique([identifier, token])
     @@map("verificationtokens")
 }
+
+/// Request counters for rate limiting (see lib/rate-limit.ts).
+/// One row per key per time window, e.g. ("rewrite:user:abc", 2026-12-07 14:00) -> 3.
+model RateLimit {
+    key         String
+    windowStart DateTime @map("window_start")
+    count       Int      @default(0)
+    /// When the window ends; rows after this are dead and get deleted
+    expiresAt   DateTime @map("expires_at")
+
+    @@id([key, windowStart])
+    @@index([expiresAt])
+    @@map("rate_limits")
+}

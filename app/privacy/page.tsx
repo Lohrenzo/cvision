@@ -60,8 +60,7 @@ export default function PrivacyPage() {
         <h2>4. Who we share it with</h2>
         <p>We don&apos;t sell your personal information. We share it only with the services that run CVision:</p>
         <ul>
-          <li><strong>OpenAI</strong>: analyses your CV and writes the rewritten version.</li>
-          <li><strong>pdflayer (apilayer)</strong>: turns the rewritten CV into a PDF.</li>
+          <li><strong>OpenAI</strong>: analyses your CV, writes the rewritten CV and cover letter, and turns voice notes you record into text. Recordings are sent for transcription and not kept by CVision.</li>
           <li><strong>Google</strong>: if you choose to sign in with Google.</li>
           <li><strong>Neon</strong>: hosts our database (stored in the UK, London region).</li>
           <li><strong>Vercel</strong>: hosts the website.</li>
@@ -86,7 +85,7 @@ export default function PrivacyPage() {
         <p>
           Depending on where you live (for example under the UK GDPR or EU GDPR), you can ask to access, correct,
           delete or export your personal information, or object to how we use it. You can update your name and
-          username in Account Settings. For anything else, contact us at {LEGAL_CONTACT_EMAIL}. You also have the
+          username in Account Settings, and permanently delete your account there too. For anything else, contact us at {LEGAL_CONTACT_EMAIL}. You also have the
           right to complain to your data protection authority (in the UK, the Information Commissioner&apos;s Office).
         </p>
       </section>

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Eye, EyeOff } from "lucide-react"
+import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react/ssr"
 
 /** Shared look for text inputs and selects on the auth pages (matches the dark card design) */
 export const fieldClass =
@@ -66,7 +66,7 @@ export function PasswordInput({
         aria-controls={id}
         className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {visible ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+        {visible ? <EyeSlashIcon className="size-4" aria-hidden="true" /> : <EyeIcon className="size-4" aria-hidden="true" />}
       </button>
     </div>
   )
