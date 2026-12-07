@@ -122,6 +122,12 @@ export function CVAnalysis({
         }),
       });
 
+      if (response.status === 401) {
+        toast.error("Your session has expired. Please sign in again.");
+        window.location.href = "/auth/signin";
+        return;
+      }
+
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(
@@ -198,20 +204,20 @@ export function CVAnalysis({
   };
 
   return (
-    <div className="">
+    <div>
       {/* Results Header */}
-      <div className="border-b border-gray-800/50 bg-black/20 backdrop-blur-sm">
+      <div className="border-b border-border">
         <div className="container mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-500">
-                <Brain className="h-6 w-6 text-white" />
+              <div className="p-2 rounded-lg bg-brand/15">
+                <Brain className="h-6 w-6 text-brand" aria-hidden="true" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-white">
+                <h1 className="text-2xl font-bold text-foreground">
                   CV Analysis Results
                 </h1>
-                <p className="text-gray-400">
+                <p className="text-muted-foreground">
                   Comprehensive AI-powered analysis
                 </p>
               </div>
@@ -219,7 +225,6 @@ export function CVAnalysis({
             <Button
               onClick={onReset}
               variant="outline"
-              className="border-gray-600 text-white hover:bg-gray-800 bg-transparent"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
               New Analysis
@@ -231,9 +236,9 @@ export function CVAnalysis({
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto space-y-8">
           {/* Overall Score Card */}
-          <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-white flex items-center gap-2">
+              <CardTitle className="text-foreground flex items-center gap-2">
                 <Target className="h-5 w-5" />
                 Overall Analysis Score
               </CardTitle>
@@ -249,7 +254,7 @@ export function CVAnalysis({
                   >
                     {analysis.overallScore}%
                   </div>
-                  <p className="text-gray-400">Overall Match</p>
+                  <p className="text-muted-foreground">Overall Match</p>
                 </div>
                 <div className="text-center">
                   <div
@@ -259,31 +264,31 @@ export function CVAnalysis({
                   >
                     {analysis.matchPercentage}%
                   </div>
-                  <p className="text-gray-400">Job Relevance</p>
+                  <p className="text-muted-foreground">Job Relevance</p>
                 </div>
               </div>
 
               {/* Progress Bar */}
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-400">Match Strength</span>
-                  <span className="text-white">{analysis.overallScore}%</span>
+                  <span className="text-muted-foreground">Match Strength</span>
+                  <span className="text-foreground">{analysis.overallScore}%</span>
                 </div>
                 <Progress
                   value={analysis.overallScore}
-                  className="h-3 bg-gray-700"
+                  className="h-3"
                 />
               </div>
             </CardContent>
           </Card>
 
           {/* Executive Summary */}
-          <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-white">Executive Summary</CardTitle>
+              <CardTitle className="text-foreground">Executive Summary</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-300 leading-relaxed">
+              <p className="text-foreground/85 leading-relaxed">
                 {analysis.summary}
               </p>
             </CardContent>
@@ -292,13 +297,13 @@ export function CVAnalysis({
           {/* Strengths and Weaknesses Grid */}
           <div className="grid lg:grid-cols-2 gap-8">
             {/* Strengths Card */}
-            <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-white flex items-center gap-2">
+                <CardTitle className="text-foreground flex items-center gap-2">
                   <CheckCircle className="h-5 w-5 text-green-400" />
                   Key Strengths
                 </CardTitle>
-                <CardDescription className="text-gray-400">
+                <CardDescription className="text-muted-foreground">
                   Areas where your CV excels
                 </CardDescription>
               </CardHeader>
@@ -306,8 +311,8 @@ export function CVAnalysis({
                 <div className="space-y-3">
                   {analysis.strengths.map((strength, index) => (
                     <div key={index} className="flex items-start gap-3">
-                      <Star className="h-4 w-4 text-green-400 mt-1 flex-shrink-0" />
-                      <p className="text-gray-300">{strength}</p>
+                      <Star className="h-4 w-4 text-green-400 mt-1 shrink-0" />
+                      <p className="text-foreground/85">{strength}</p>
                     </div>
                   ))}
                 </div>
@@ -315,13 +320,13 @@ export function CVAnalysis({
             </Card>
 
             {/* Weaknesses Card */}
-            <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-white flex items-center gap-2">
+                <CardTitle className="text-foreground flex items-center gap-2">
                   <AlertCircle className="h-5 w-5 text-yellow-400" />
                   Areas for Improvement
                 </CardTitle>
-                <CardDescription className="text-gray-400">
+                <CardDescription className="text-muted-foreground">
                   Aspects that could be enhanced
                 </CardDescription>
               </CardHeader>
@@ -329,8 +334,8 @@ export function CVAnalysis({
                 <div className="space-y-3">
                   {analysis.weaknesses.map((weakness, index) => (
                     <div key={index} className="flex items-start gap-3">
-                      <XCircle className="h-4 w-4 text-yellow-400 mt-1 flex-shrink-0" />
-                      <p className="text-gray-300">{weakness}</p>
+                      <XCircle className="h-4 w-4 text-yellow-400 mt-1 shrink-0" />
+                      <p className="text-foreground/85">{weakness}</p>
                     </div>
                   ))}
                 </div>
@@ -339,17 +344,17 @@ export function CVAnalysis({
           </div>
 
           {/* Keywords Analysis */}
-          <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-white">Keyword Analysis</CardTitle>
-              <CardDescription className="text-gray-400">
+              <CardTitle className="text-foreground">Keyword Analysis</CardTitle>
+              <CardDescription className="text-muted-foreground">
                 Job-relevant keywords found and missing in your CV
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Matched Keywords */}
               <div>
-                <h4 className="text-white font-semibold mb-3 flex items-center gap-2">
+                <h4 className="text-foreground font-semibold mb-3 flex items-center gap-2">
                   <CheckCircle className="h-4 w-4 text-green-400" />
                   Matched Keywords
                 </h4>
@@ -357,7 +362,7 @@ export function CVAnalysis({
                   {analysis.keywordMatch.matched.map((keyword, index) => (
                     <Badge
                       key={index}
-                      className="bg-green-600/20 text-green-400 border-green-600/30"
+                      className="bg-green-500/10 text-green-400 border-green-500/30"
                     >
                       {keyword}
                     </Badge>
@@ -365,11 +370,11 @@ export function CVAnalysis({
                 </div>
               </div>
 
-              <Separator className="bg-gray-700" />
+              <Separator />
 
               {/* Missing Keywords */}
               <div>
-                <h4 className="text-white font-semibold mb-3 flex items-center gap-2">
+                <h4 className="text-foreground font-semibold mb-3 flex items-center gap-2">
                   <XCircle className="h-4 w-4 text-red-400" />
                   Missing Keywords
                 </h4>
@@ -377,7 +382,7 @@ export function CVAnalysis({
                   {analysis.keywordMatch.missing.map((keyword, index) => (
                     <Badge
                       key={index}
-                      className="bg-red-600/20 text-red-400 border-red-600/30"
+                      className="bg-red-500/10 text-red-400 border-red-500/30"
                     >
                       {keyword}
                     </Badge>
@@ -388,13 +393,13 @@ export function CVAnalysis({
           </Card>
 
           {/* Skills Gap Analysis */}
-          <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-white flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-blue-400" />
+              <CardTitle className="text-foreground flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-brand" />
                 Skills Gap Analysis
               </CardTitle>
-              <CardDescription className="text-gray-400">
+              <CardDescription className="text-muted-foreground">
                 Important skills that could strengthen your application
               </CardDescription>
             </CardHeader>
@@ -403,9 +408,9 @@ export function CVAnalysis({
                 {analysis.missingSkills.map((skill, index) => (
                   <div
                     key={index}
-                    className="p-3 rounded-lg bg-gray-900/50 border border-gray-700"
+                    className="p-3 rounded-lg bg-background border border-border"
                   >
-                    <p className="text-gray-300">{skill}</p>
+                    <p className="text-foreground/85">{skill}</p>
                   </div>
                 ))}
               </div>
@@ -413,13 +418,13 @@ export function CVAnalysis({
           </Card>
 
           {/* AI Recommendations */}
-          <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-white flex items-center gap-2">
-                <Lightbulb className="h-5 w-5 text-purple-400" />
+              <CardTitle className="text-foreground flex items-center gap-2">
+                <Lightbulb className="h-5 w-5 text-brand" />
                 AI Recommendations
               </CardTitle>
-              <CardDescription className="text-gray-400">
+              <CardDescription className="text-muted-foreground">
                 Actionable steps to improve your CV
               </CardDescription>
             </CardHeader>
@@ -428,9 +433,9 @@ export function CVAnalysis({
                 {analysis.recommendations.map((recommendation, index) => (
                   <div
                     key={index}
-                    className="p-4 rounded-lg bg-gradient-to-r from-purple-600/10 to-blue-600/10 border border-purple-600/20"
+                    className="p-4 rounded-lg bg-brand/5 border border-brand/20"
                   >
-                    <p className="text-gray-300">{recommendation}</p>
+                    <p className="text-foreground/85">{recommendation}</p>
                   </div>
                 ))}
               </div>
@@ -447,33 +452,33 @@ export function CVAnalysis({
               onDownload={downloadCV}
             />
           ) : (
-            <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-white flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-purple-400" />
+                <CardTitle className="text-foreground flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-brand" />
                   AI CV Rewriter
                 </CardTitle>
-                <CardDescription className="text-gray-400">
+                <CardDescription className="text-muted-foreground">
                   Generate an optimized CV based on the analysis
                   recommendations.
                 </CardDescription>
-                {/* <CardDescription className="text-gray-400">
-                  For this feature, we use SelectPDF. You can go to <Link href="https://selectpdf.com/api/RequestKey.aspx" target="_blank" className="underline hover:text-white">selectpdf.com/api/RequestKey.aspx</Link> to learn get an API key. <br />
+                {/* <CardDescription className="text-muted-foreground">
+                  For this feature, we use SelectPDF. You can go to <Link href="https://selectpdf.com/api/RequestKey.aspx" target="_blank" className="underline hover:text-foreground">selectpdf.com/api/RequestKey.aspx</Link> to learn get an API key. <br />
                   This is a paid service but they have a free tier that should be enough for testing.
                   Use your email to get the free key that lasts 7 days.
                 </CardDescription> */}
               </CardHeader>
-              {/* <Label htmlFor="selectpdfKey" className="text-white px-4">SelectPDF API Key *</Label>
+              {/* <Label htmlFor="selectpdfKey" className="text-foreground px-4">SelectPDF API Key *</Label>
               <Input type="text" name="selectpdfKey" /> */}
               <CardContent>
                 <Button
                   onClick={handleRewriteCV}
                   disabled={isRewriting}
-                  className="w-full bg-gradient-to-r from-blue-700 to-blue-500 hover:from-blue-800 hover:to-blue-600 text-white font-semibold py-3"
+                  className="w-full h-11 font-semibold"
                 >
                   {isRewriting ? (
                     <>
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2" />
+                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current mr-2" />
                       Rewriting CV...
                     </>
                   ) : (

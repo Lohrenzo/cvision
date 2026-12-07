@@ -1,7 +1,8 @@
 import { z } from "zod"
+import { MIN_SIGN_UP_AGE } from "@/lib/constants"
 
 export const signInSchema = z.object({
-    email: z.string().email("Please enter a valid email address"),
+    email: z.email("Please enter a valid email address"),
     password: z
         .string()
         .min(1, "Password is required")
@@ -9,35 +10,50 @@ export const signInSchema = z.object({
         .max(32, "Password must be less than 32 characters"),
 })
 
+/** Whole years between a date of birth (UTC date) and today, in UTC */
+function ageOn(dob: Date, today = new Date()) {
+    let age = today.getUTCFullYear() - dob.getUTCFullYear()
+    const birthdayPassed =
+        today.getUTCMonth() > dob.getUTCMonth() ||
+        (today.getUTCMonth() === dob.getUTCMonth() && today.getUTCDate() >= dob.getUTCDate())
+    if (!birthdayPassed) age--
+    return age
+}
+
 export const signUpSchema = z.object({
     first_name: z
         .string()
+        .trim()
         .min(1, "First name is required")
         .min(2, "First name must be at least 2 characters")
         .max(30, "First name must be less than 30 characters"),
+    // Optional: an empty field becomes undefined
     last_name: z
         .string()
-        // .min(1, "Last name is required")
-        .min(2, "Last name must be at least 2 characters")
-        .max(30, "Last name must be less than 20 characters")
+        .trim()
+        .max(30, "Last name must be less than 30 characters")
+        .transform((value) => value || undefined)
         .optional(),
     username: z
         .string()
+        .trim()
+        .toLowerCase()
         .min(1, "Username is required")
         .min(2, "Username must be at least 2 characters")
-        .max(30, "Name must be less than 30 characters"),
-    email: z.string().email("Please enter a valid email address"),
+        .max(30, "Username must be less than 30 characters"),
+    email: z.email("Please enter a valid email address"),
     password: z
         .string()
         .min(8, "Password must be at least 8 characters")
         .max(32, "Password must be less than 32 characters")
         .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
             "Password must contain at least one uppercase letter, one lowercase letter, and one number"),
-    confirmPassword: z.string(),
-    dob: z.coerce.date()
-}).refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
-    path: ["confirmPassword"],
+    dob: z.coerce
+        .date({ error: "Please choose your date of birth" })
+        .refine((dob) => ageOn(dob) >= MIN_SIGN_UP_AGE, {
+            error: `You must be at least ${MIN_SIGN_UP_AGE} years old to sign up`,
+        })
+        .refine((dob) => ageOn(dob) <= 120, { error: "Please check your date of birth" }),
 })
 
 export type SignInInput = z.infer<typeof signInSchema>

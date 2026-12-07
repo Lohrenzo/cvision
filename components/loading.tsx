@@ -1,7 +1,8 @@
-export default function Loading() {
+/** Full-area loading state: an indeterminate <progress> styled as a spinner (see globals.css) */
+export default function Loading({ label = "Loading" }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center min-h-[60vh] text-white">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
+    <div className="flex min-h-[60vh] items-center justify-center">
+      <progress aria-label={label} className="loading-spinner" />
     </div>
-  );
+  )
 }

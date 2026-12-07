@@ -48,17 +48,17 @@ export function CVComparison({
   ];
 
   return (
-    <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-white flex items-center gap-2">
-          <FileText className="h-5 w-5 text-blue-400" />
+        <CardTitle className="text-foreground flex items-center gap-2">
+          <FileText className="h-5 w-5 text-brand" />
           CV Comparison & Download
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Improvements Summary */}
-        <div className="bg-gradient-to-r from-green-600/10 to-blue-600/10 border border-green-600/20 rounded-lg p-4">
-          <h4 className="text-white font-semibold mb-3 flex items-center gap-2">
+        <div className="bg-green-500/5 border border-green-500/20 rounded-lg p-4">
+          <h4 className="text-foreground font-semibold mb-3 flex items-center gap-2">
             <ArrowRight className="h-4 w-4 text-green-400" />
             Key Improvements Made
           </h4>
@@ -66,7 +66,7 @@ export function CVComparison({
             {improvements.map((improvement, index) => (
               <Badge
                 key={index}
-                className="bg-green-600/20 text-green-400 border-green-600/30"
+                className="bg-green-500/10 text-green-400 border-green-500/30"
               >
                 {improvement}
               </Badge>
@@ -76,26 +76,25 @@ export function CVComparison({
 
         {/* CV Comparison Tabs */}
         <Tabs value={tabValue} onValueChange={setTabValue} className="w-full">
-          <TabsList className="grid w-full grid-cols-1 bg-gray-900/50">
+          <TabsList className="grid w-full grid-cols-1">
             <TabsTrigger
               value="optimized"
-              className="data-[state=active]:bg-blue-600"
             >
               Optimized CV
             </TabsTrigger>
-            {/* <TabsTrigger value="original" className="data-[state=active]:bg-gray-600">
+            {/* <TabsTrigger value="original">
               Original CV
             </TabsTrigger> */}
           </TabsList>
 
           {/* Optimized CV Tab */}
           <div className={tabValue === "optimized" ? "space-y-4" : "hidden"}>
-            <div className="bg-gray-900/50 border border-gray-700 rounded-lg p-4 h-96 overflow-y-auto">
+            <div className="bg-background border border-border rounded-lg p-4 h-96 overflow-y-auto">
               {renderedCVUrl && (
                 <>
                   <iframe
                     src={`${renderedCVUrl}#toolbar=0`}
-                    className="w-full bg-white h-full rounded-md border border-gray-700"
+                    className="w-full bg-white h-full rounded-md border border-border"
                   />
                 </>
               )}
@@ -103,7 +102,6 @@ export function CVComparison({
             <div className="sm:flex-row flex-col flex items-center justify-center gap-2">
               <Button
                 onClick={onDownload}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
               >
                 <Download className="h-4 w-4 mr-2" />
                 Download Optimized CV
@@ -113,26 +111,26 @@ export function CVComparison({
 
           {/* Original CV Tab */}
           {/* <div className={tabValue === "original" ? "space-y-4" : "hidden"}>
-            <div className="bg-gray-900/50 border border-gray-700 rounded-lg p-4 max-h-96 overflow-y-auto">
-              <pre className="text-gray-300 text-sm whitespace-pre-wrap font-mono">{originalCV}</pre>
+            <div className="bg-background border border-border rounded-lg p-4 max-h-96 overflow-y-auto">
+              <pre className="text-foreground/85 text-sm whitespace-pre-wrap font-mono">{originalCV}</pre>
             </div>
-            <p className="text-gray-400 text-sm">This is your original CV for comparison purposes.</p>
+            <p className="text-muted-foreground text-sm">This is your original CV for comparison purposes.</p>
           </div> */}
         </Tabs>
 
         {/* Score Comparison */}
         <div className="grid grid-cols-2 gap-4">
-          <div className="bg-gray-900/50 border border-gray-700 rounded-lg p-4 text-center">
+          <div className="bg-background border border-border rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-red-400">
               {analysis.overallScore}%
             </div>
-            <p className="text-gray-400 text-sm">Original Match Score</p>
+            <p className="text-muted-foreground text-sm">Original Match Score</p>
           </div>
-          <div className="bg-gray-900/50 border border-green-700 rounded-lg p-4 text-center">
+          <div className="bg-background border border-green-500/40 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-green-400">
               {Math.min(100, analysis.overallScore + 15)}%
             </div>
-            <p className="text-gray-400 text-sm">Estimated New Score</p>
+            <p className="text-muted-foreground text-sm">Estimated New Score</p>
           </div>
         </div>
       </CardContent>

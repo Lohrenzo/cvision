@@ -16,14 +16,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
           duration: 5000,
           removeDelay: 1000,
           style: {
-            background: "#000e33ff",
-            color: "#b4b4b4ff",
+            background: "#121212",
+            color: "#ededed",
+            border: "1px solid #222222",
+            fontSize: "0.875rem",
           },
           success: {
             duration: 3000,
             iconTheme: {
-              primary: "green",
-              secondary: "black",
+              primary: "#3b82f6",
+              secondary: "#ffffff",
             },
           },
         }}

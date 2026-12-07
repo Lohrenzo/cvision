@@ -4,35 +4,35 @@ import { Target, TrendingUp, Zap } from "lucide-react";
 export default function FeatureCards() {
   return (
     <div className="grid md:grid-cols-3 gap-6 mb-12">
-      <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+      <Card>
         <CardHeader>
-          <Target className="h-8 w-8 text-blue-400 mb-2" />
-          <CardTitle className="text-white">Job Matching</CardTitle>
+          <Target className="h-8 w-8 text-brand mb-2" />
+          <CardTitle className="text-foreground">Job Matching</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-gray-300">
+          <p className="text-foreground/85">
             Analyze how well your CV aligns with specific job requirements
           </p>
         </CardContent>
       </Card>
-      <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+      <Card>
         <CardHeader>
-          <TrendingUp className="h-8 w-8 text-purple-400 mb-2" />
-          <CardTitle className="text-white">Skill Assessment</CardTitle>
+          <TrendingUp className="h-8 w-8 text-brand mb-2" />
+          <CardTitle className="text-foreground">Skill Assessment</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-gray-300">
+          <p className="text-foreground/85">
             Get detailed feedback on your skills and experience relevance
           </p>
         </CardContent>
       </Card>
-      <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+      <Card>
         <CardHeader>
           <Zap className="h-8 w-8 text-green-400 mb-2" />
-          <CardTitle className="text-white">Improvement Tips</CardTitle>
+          <CardTitle className="text-foreground">Improvement Tips</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-gray-300">
+          <p className="text-foreground/85">
             Receive actionable recommendations to enhance your CV
           </p>
         </CardContent>

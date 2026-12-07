@@ -41,34 +41,41 @@ export default function UserAvatar({ session }: { session: any }) {
 
   if (status === "loading")
     return (
-      <div className="animate-spin rounded-full min-h-[45] min-w-[45] border-b-2 border-white"></div>
+      <div className="size-9 rounded-full border border-input bg-muted" aria-hidden="true" />
     );
   if (!session?.user) return null;
 
   return (
-    <div ref={dropdownRef}>
-      <img
+    <div ref={dropdownRef} className="relative">
+      <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="min-h-[45] min-w-[45] duration-150 ease-in-out hover:scale-110 cursor-pointer rounded-full border border-gray-700"
-        width={45}
-        height={45}
+        aria-expanded={isOpen}
+        aria-haspopup="menu"
+        aria-label="Account menu"
+        className="rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+      <img
+        className="size-9 rounded-full border border-input object-cover transition-colors hover:border-brand"
+        width={36}
+        height={36}
         src={
           session.user.image ??
           `https://avatar.iran.liara.run/username?username=${session.user.first_name}+${session.user.last_name}`
         }
-        alt="User Avatar"
+        alt=""
       />
+      </button>
       {isOpen && (
-        <div className="min-w-52 duration-200 ease-in-out absolute top-[5.4rem] right-4 grid grid-cols-1 rounded-md border border-blue-800/20 z-30 bg-black/60 backdrop-blur-xl shadow-md shadow-gray-800/15">
-          <div className="w-full text-center text-sm px-2 py-4 border-b border-blue-900/45">
-            <p className="text-gray-300">{session.user.username}</p>
-            <p className="font-bold text-gray-500">{session.user.email}</p>
+        <div className="absolute right-0 top-12 z-30 grid min-w-56 grid-cols-1 rounded-lg border border-border bg-card shadow-[0_10px_40px_rgba(0,0,0,0.8)]">
+          <div className="w-full border-b border-border px-4 py-3 text-left text-sm">
+            <p className="font-medium text-foreground">{session.user.username}</p>
+            <p className="truncate text-muted-foreground">{session.user.email}</p>
           </div>
-          {/* <hr className="text-gray-800/30" /> */}
-          <div className="w-full font-bold text-sm px-2 py-4 grid grid-cols-1 gap-1.5 place-items-start">
+          <div className="grid w-full grid-cols-1 gap-1 p-2 text-sm">
             <Link
               href="/settings"
-              className="duration-200 ease-in-out text-gray-300 hover:text-gray-400"
+              className="rounded-md px-2 py-1.5 text-foreground/85 hover:bg-accent hover:text-foreground"
             >
               Account Settings
             </Link>

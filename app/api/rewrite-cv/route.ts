@@ -3,7 +3,7 @@ export const runtime = "nodejs"
 import { generateText } from "ai"
 import { openai } from "@ai-sdk/openai"
 import { type NextRequest, NextResponse } from "next/server"
-import selectpdf from "selectpdf"
+import { auth } from "@/auth"
 
 
 function isValidPdfComponent(jsx: string): boolean {
@@ -72,49 +72,14 @@ async function pdfGenerate(htmlString: string) {
   }
 }
 
-// old function using selectpdf library
-async function generatePdf(htmlString: string) {
-  try {
-
-    if (!htmlString) {
-      throw new Error("No HTML string provided!!")
-    }
-
-    const client = new selectpdf.HtmlToPdfClient(process.env.SELECTPDF_LICENCE_KEY!)
-    client
-      .setPageSize("A4")
-      .setPageOrientation("Portrait")
-      .setMargins(0)
-      .setRenderingEngine("WebKit")
-      .setShowPageNumbers(false)
-      .setPageBreaksEnhancedAlgorithm(true)
-      .setUseCssPrint("True")
-
-    // Wrap the convertHtmlString in a Promise to await the callback
-    const pdfBuffer: Buffer = await new Promise((resolve, reject) => {
-      client.convertHtmlString(htmlString, (err: any, pdf: any) => {
-        if (err) return reject(err)
-        resolve(pdf)
-      })
-    })
-
-    // Check how many conversons are left this month
-    var usageClient = new selectpdf.UsageClient(process.env.SELECTPDF_LICENCE_KEY);
-    usageClient.getUsage(false, function (err2: any, data: any) {
-      if (err2) return console.error("An error occurred getting the usage info: " + err2);
-      console.log("Conversions remained this month: " + data["available"] + ". Usage: " + JSON.stringify(data));
-    });
-
-    return pdfBuffer
-  } catch (error) {
-    // console.error("PDF generation error:", error)
-    throw new Error("Failed to generate PDF");
-  }
-}
-
-
 export async function POST(request: NextRequest) {
   try {
+    // Require an authenticated session
+    const session = await auth()
+    if (!session?.user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 })
+    }
+
     const { originalCV, jobRole, jobDescription, analysis } = await request.json()
 
     if (!originalCV || !jobRole || !analysis) {
@@ -168,7 +133,7 @@ export async function POST(request: NextRequest) {
     const { text: cvCode } = await generateText({
       model: openai("gpt-4o"),
       prompt,
-      system: "You return valid, complete HTML documents that are optimized for PDF generation. Include all necessary CSS styling inline and ensure the HTML is self-contained with no external dependencies. Use semantic HTML5 elements where appropriate.",
+      instructions: "You return valid, complete HTML documents that are optimized for PDF generation. Include all necessary CSS styling inline and ensure the HTML is self-contained with no external dependencies. Use semantic HTML5 elements where appropriate.",
     })
 
     // Clean the HTML - remove code block markers if present
@@ -198,7 +163,6 @@ export async function POST(request: NextRequest) {
     //   }
     // }
 
-    // const pdfBuffer = await generatePdf(cleanedHTML)
     const pdfBuffer = await pdfGenerate(cleanedHTML)
 
     // Convert Buffer to Uint8Array for NextResponse

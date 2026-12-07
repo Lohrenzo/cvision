@@ -1,6 +1,20 @@
 import { prisma } from "@/prisma"
 import bcrypt from "bcryptjs"
 
+/**
+ * Fields that are safe to send to the browser (never the password hash).
+ */
+const publicUserSelect = {
+    id: true,
+    email: true,
+    username: true,
+    first_name: true,
+    last_name: true,
+    dob: true,
+    created_at: true,
+    updated_at: true,
+} as const
+
 /** 
 * Hash a password 
 * 
@@ -42,6 +56,20 @@ export async function getUserByEmail(email: string) {
         console.error('Error fetching user by email:', error)
         return null
     }
+}
+
+/**
+ * Check whether a username is already taken
+ *
+ * @param username - Username (already lower-cased)
+ * @returns true if another account uses it
+ */
+export async function isUsernameTaken(username: string): Promise<boolean> {
+    const user = await prisma.user.findUnique({
+        where: { username },
+        select: { id: true },
+    })
+    return user !== null
 }
 
 /** 
@@ -104,9 +132,11 @@ export async function updateUser(id: string, username?: string, first_name?: str
                 username: username || null,
                 first_name: first_name || null,
                 last_name: last_name || null,
-                dob: dob || null,
+                // Only change the date of birth when one is provided
+                ...(dob !== undefined && { dob }),
                 updated_at: new Date(),
             },
+            select: publicUserSelect,
         })
 
         // console.log("User updated:", updatedUser)
@@ -128,16 +158,7 @@ export async function getUserProfileById(id: string) {
     try {
         const user = await prisma.user.findUnique({
             where: { id: id },
-            select: {
-                id: true,
-                email: true,
-                username: true,
-                first_name: true,
-                last_name: true,
-                dob: true,
-                created_at: true,
-                updated_at: true,
-            },
+            select: publicUserSelect,
         })
 
         if (!user) {
@@ -188,6 +209,7 @@ export async function resetPassword(id: string, currentPassword: string, newPass
                 password: hashedNewPassword,
                 updated_at: new Date(),
             },
+            select: publicUserSelect,
         })
 
         // console.log("Password updated for user:", updatedUser.email)

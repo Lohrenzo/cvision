@@ -1,46 +1,73 @@
-"use client";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useSession } from "next-auth/react";
+import Image from "next/image"
+import Link from "next/link"
+import { redirect } from "next/navigation"
+import { Target, TrendingUp, Zap } from "lucide-react"
+import { auth } from "@/auth"
+import DotMatrixBackground from "@/components/dot-matrix-background"
 
-export default function Index() {
-  const { data: session, status } = useSession();
-  const router = useRouter();
+const features = [
+  { icon: Target, title: "Job matching", text: "See how well your CV fits a specific role." },
+  { icon: TrendingUp, title: "Skill gaps", text: "Find the skills and keywords you're missing." },
+  { icon: Zap, title: "AI rewrite", text: "Get a tailored, ready-to-send PDF version." },
+]
 
-  useEffect(() => {
-    if (status === "loading") return;
-    if (session) {
-      router.replace("/home");
-    }
-  }, [session, status, router]);
-
-  if (status === "loading" || session) {
-    return null;
-  }
+export default async function LandingPage() {
+  const session = await auth()
+  if (session?.user) redirect("/home")
 
   return (
-    <main className="flex flex-col items-center px-3 justify-center min-h-[90vh]">
-      <div className="text-center p-8 rounded-lg shadow-lg border-gray-800/50 bg-black/40 backdrop-blur">
-        <img
-          src="/cvision-logo.png"
-          alt="CVision Logo"
-          className="mx-auto mb-6 w-24 h-24 rounded-lg"
-        />
-        <h1 className="text-4xl font-bold text-white mb-4">
-          Welcome to CVision
-        </h1>
-        <p className="text-lg text-gray-400 mb-6">
-          Your AI-powered platform for CV analysis, comparison, and rewriting.
-          Upload your CV and unlock insights to boost your career!
-        </p>
-        <Link
-          href="/auth/signin"
-          className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition"
-        >
-          Get Started
-        </Link>
-      </div>
-    </main>
-  );
+    <div className="relative flex min-h-dvh flex-col">
+      <DotMatrixBackground />
+
+      <main className="flex flex-1 items-center justify-center px-4 py-16">
+        <div className="w-full max-w-2xl text-center">
+          <Image
+            src="/cvision-logo.png"
+            alt=""
+            width={64}
+            height={64}
+            priority
+            className="mx-auto mb-6 size-16 rounded-full border border-input object-cover"
+          />
+          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+            See beyond the <span className="text-brand">resumé</span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground text-pretty sm:text-lg">
+            CVision analyses your CV against the job you want, shows what&apos;s missing,
+            and rewrites it to stand out.
+          </p>
+
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link
+              href="/auth/signup"
+              className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Get started
+            </Link>
+            <Link
+              href="/auth/signin"
+              className="inline-flex h-11 items-center justify-center rounded-md border border-input bg-background/60 px-6 text-sm font-medium hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Sign in
+            </Link>
+          </div>
+
+          <ul className="mt-14 grid gap-3 text-left sm:grid-cols-3">
+            {features.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="rounded-xl border border-border bg-card/90 p-4">
+                <Icon className="mb-3 size-5 text-brand" aria-hidden="true" />
+                <h2 className="text-sm font-medium">{title}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </main>
+
+      <footer className="flex justify-center gap-6 pb-6 text-xs text-muted-foreground">
+        <Link href="/terms" className="hover:text-foreground">Terms of Service</Link>
+        <Link href="/privacy" className="hover:text-foreground">Privacy Policy</Link>
+      </footer>
+    </div>
+  )
 }

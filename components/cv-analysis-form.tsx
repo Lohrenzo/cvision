@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, Binoculars } from "lucide-react";
-import PdfUploader from "@/components/pdf-uploader";
+import CvUploader from "@/components/cv-uploader";
 import { CVAnalysis } from "@/app/components/cv-analysis";
 
 interface Props {
@@ -44,6 +44,11 @@ export default function CVAnalysisForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ jobRole, jobDescription, cvText }),
       });
+      if (response.status === 401) {
+        toast.error("Your session has expired. Please sign in again.");
+        window.location.href = "/auth/signin";
+        return;
+      }
       if (!response.ok) throw new Error("Analysis failed");
       const result = await response.json();
       toast.success("CV Analysis Complete");
@@ -77,19 +82,19 @@ export default function CVAnalysisForm() {
   }
 
   return (
-    <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-white flex items-center gap-2">
+        <CardTitle className="text-foreground flex items-center gap-2">
           <FileText className="h-5 w-5" />
           CV Analysis Setup
         </CardTitle>
-        <CardDescription className="text-gray-400">
+        <CardDescription className="text-muted-foreground">
           Provide job details and your CV for comprehensive analysis
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-2">
-          <Label htmlFor="jobRole" className="text-white">
+          <Label htmlFor="jobRole" className="text-foreground">
             Job Role *
           </Label>
           <Input
@@ -97,11 +102,10 @@ export default function CVAnalysisForm() {
             placeholder="e.g., Senior Software Engineer, Marketing Manager"
             value={jobRole}
             onChange={(e) => setJobRole(e.target.value)}
-            className="bg-gray-900/50 border-gray-600 text-white placeholder:text-gray-400 focus:border-blue-400"
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="jobDescription" className="text-white">
+          <Label htmlFor="jobDescription" className="text-foreground">
             Job Description (Optional but Recommended)
           </Label>
           <Textarea
@@ -110,22 +114,19 @@ export default function CVAnalysisForm() {
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
             rows={4}
-            className="bg-gray-900/50 border-gray-600 text-white placeholder:text-gray-400 focus:border-blue-400"
           />
         </div>
         <div className="space-y-4">
-          <Label className="text-white">CV Content *</Label>
+          <Label className="text-foreground">CV Content *</Label>
           <Tabs defaultValue="paste" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 bg-gray-900/50">
+            <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger
                 value="paste"
-                className="data-[state=active]:bg-blue-600"
               >
                 Paste Text
               </TabsTrigger>
               <TabsTrigger
                 value="upload"
-                className="data-[state=active]:bg-blue-600"
               >
                 Upload File
               </TabsTrigger>
@@ -136,10 +137,9 @@ export default function CVAnalysisForm() {
                 value={cvText}
                 onChange={(e) => setCvText(e.target.value)}
                 rows={8}
-                className="bg-gray-900/50 border-gray-600 text-white placeholder:text-gray-400 focus:border-blue-400"
               />
             </TabsContent>
-            <PdfUploader
+            <CvUploader
               cvFile={cvFile}
               setCvFile={setCvFile}
               setCvText={setCvText}
@@ -149,11 +149,11 @@ export default function CVAnalysisForm() {
         <Button
           onClick={handleAnalyze}
           disabled={!jobRole || !cvText || isAnalyzing}
-          className="w-full bg-gradient-to-r from-blue-400 to-blue-600 hover:from-blue-500 hover:to-blue-700 text-white font-semibold py-3 text-lg"
+          className="w-full h-11 text-base font-semibold"
         >
           {isAnalyzing ? (
             <>
-              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2" />
+              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current mr-2" />
               Analyzing CV...
             </>
           ) : (

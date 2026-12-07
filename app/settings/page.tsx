@@ -18,7 +18,6 @@ import { Separator } from "@/components/ui/separator";
 import { User, Lock, Save, Eye, EyeOff, Settings, AtSign } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Loading from "@/components/loading";
-import { updateUser } from "@/utils/db";
 import { handleUpdateUser } from "../actions/auth";
 import toast from "react-hot-toast";
 
@@ -187,9 +186,9 @@ export default function SettingsPage() {
     setIsUpdatingProfile(true);
 
     try {
-      const updatedUser = await handleUpdateUser(formatData, user);
+      const updatedUser = await handleUpdateUser(formatData);
 
-      if (!updateUser) throw new Error();
+      if (!updatedUser) throw new Error();
 
       toast.success("Profile updated successfully!");
 
@@ -283,13 +282,13 @@ export default function SettingsPage() {
   if (isLoading) return <Loading />;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br">
+    <div className="min-h-screen">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto space-y-8">
           {/* Account Overview */}
-          <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-white flex items-center gap-2">
+              <CardTitle className="text-foreground flex items-center gap-2">
                 <Settings className="h-5 w-5" />
                 Account Settings
               </CardTitle>
@@ -297,13 +296,13 @@ export default function SettingsPage() {
             <CardContent>
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
-                  <p className="text-gray-400 text-sm mb-1">Email Address</p>
-                  <p className="text-white font-mono">{user?.email}</p>
+                  <p className="text-muted-foreground text-sm mb-1">Email Address</p>
+                  <p className="text-foreground font-mono">{user?.email}</p>
                 </div>
                 {user?.created_at && (
                   <div>
-                    <p className="text-gray-400 text-sm mb-1">Member Since</p>
-                    <p className="text-white">
+                    <p className="text-muted-foreground text-sm mb-1">Member Since</p>
+                    <p className="text-foreground">
                       {user?.created_at ? formatDate(user.created_at) : "N/A"}
                     </p>
                   </div>
@@ -313,13 +312,13 @@ export default function SettingsPage() {
           </Card>
 
           {/* Personal Information */}
-          <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-white flex items-center gap-2">
+              <CardTitle className="text-foreground flex items-center gap-2">
                 <User className="h-5 w-5" />
                 Personal Information
               </CardTitle>
-              <CardDescription className="text-gray-400">
+              <CardDescription className="text-muted-foreground">
                 Update your personal details and contact information
               </CardDescription>
             </CardHeader>
@@ -328,7 +327,7 @@ export default function SettingsPage() {
                 {/* Name Fields */}
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="firstName" className="text-white">
+                    <Label htmlFor="firstName" className="text-foreground">
                       First Name *
                     </Label>
                     <Input
@@ -337,12 +336,11 @@ export default function SettingsPage() {
                       type="text"
                       value={personalInfo.firstName}
                       onChange={handlePersonalInfoChange}
-                      className="bg-gray-900/50 border-gray-600 text-white placeholder:text-gray-400 focus:border-blue-400"
                       required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lastName" className="text-white">
+                    <Label htmlFor="lastName" className="text-foreground">
                       Last Name
                     </Label>
                     <Input
@@ -351,25 +349,24 @@ export default function SettingsPage() {
                       type="text"
                       value={personalInfo.lastName}
                       onChange={handlePersonalInfoChange}
-                      className="bg-gray-900/50 border-gray-600 text-white placeholder:text-gray-400 focus:border-blue-400"
                     />
                   </div>
                 </div>
 
                 {/* Username Field */}
                 <div className="space-y-2">
-                  <Label htmlFor="username" className="text-white">
+                  <Label htmlFor="username" className="text-foreground">
                     Username *
                   </Label>
                   <div className="relative">
-                    <AtSign className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <AtSign className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input
                       id="username"
                       name="username"
                       type="text"
                       value={personalInfo.username}
                       onChange={handlePersonalInfoChange}
-                      className="pl-10 bg-gray-900/50 border-gray-600 text-white placeholder:text-gray-400 focus:border-blue-400"
+                      className="pl-10"
                       required
                     />
                   </div>
@@ -379,11 +376,10 @@ export default function SettingsPage() {
                 <Button
                   type="submit"
                   disabled={isUpdatingProfile}
-                  className="bg-gradient-to-r from-blue-700 to-blue-900 hover:from-blue-800 hover:to-blue-900 text-white"
                 >
                   {isUpdatingProfile ? (
                     <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2" />
                       Updating...
                     </>
                   ) : (
@@ -398,13 +394,13 @@ export default function SettingsPage() {
           </Card>
 
           {/* Password Change */}
-          <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-white flex items-center gap-2">
+              <CardTitle className="text-foreground flex items-center gap-2">
                 <Lock className="h-5 w-5" />
                 Change Password
               </CardTitle>
-              <CardDescription className="text-gray-400">
+              <CardDescription className="text-muted-foreground">
                 Update your password to keep your account secure
               </CardDescription>
             </CardHeader>
@@ -412,25 +408,25 @@ export default function SettingsPage() {
               <form onSubmit={handleChangePassword} className="space-y-4">
                 {/* Current Password */}
                 <div className="space-y-2">
-                  <Label htmlFor="currentPassword" className="text-white">
+                  <Label htmlFor="currentPassword" className="text-foreground">
                     Current Password *
                   </Label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input
                       id="currentPassword"
                       name="currentPassword"
                       type={showPasswords.current ? "text" : "password"}
                       value={passwordForm.currentPassword}
                       onChange={handlePasswordChange}
-                      className="pl-10 pr-10 bg-gray-900/50 border-gray-600 text-white placeholder:text-gray-400 focus:border-blue-400"
+                      className="pl-10 pr-10"
                       placeholder="Enter your current password"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => togglePasswordVisibility("current")}
-                      className="absolute right-3 top-3 text-gray-400 hover:text-white"
+                      className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
                     >
                       {showPasswords.current ? (
                         <EyeOff className="h-4 w-4" />
@@ -441,29 +437,29 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                <Separator className="bg-gray-700" />
+                <Separator />
 
                 {/* New Password */}
                 <div className="space-y-2">
-                  <Label htmlFor="newPassword" className="text-white">
+                  <Label htmlFor="newPassword" className="text-foreground">
                     New Password *
                   </Label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input
                       id="newPassword"
                       name="newPassword"
                       type={showPasswords.new ? "text" : "password"}
                       value={passwordForm.newPassword}
                       onChange={handlePasswordChange}
-                      className="pl-10 pr-10 bg-gray-900/50 border-gray-600 text-white placeholder:text-gray-400 focus:border-blue-400"
+                      className="pl-10 pr-10"
                       placeholder="Enter your new password"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => togglePasswordVisibility("new")}
-                      className="absolute right-3 top-3 text-gray-400 hover:text-white"
+                      className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
                     >
                       {showPasswords.new ? (
                         <EyeOff className="h-4 w-4" />
@@ -472,32 +468,32 @@ export default function SettingsPage() {
                       )}
                     </button>
                   </div>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-muted-foreground">
                     Must be at least 8 characters long
                   </p>
                 </div>
 
                 {/* Confirm New Password */}
                 <div className="space-y-2">
-                  <Label htmlFor="confirmPassword" className="text-white">
+                  <Label htmlFor="confirmPassword" className="text-foreground">
                     Confirm New Password *
                   </Label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input
                       id="confirmPassword"
                       name="confirmPassword"
                       type={showPasswords.confirm ? "text" : "password"}
                       value={passwordForm.confirmPassword}
                       onChange={handlePasswordChange}
-                      className="pl-10 pr-10 bg-gray-900/50 border-gray-600 text-white placeholder:text-gray-400 focus:border-blue-400"
+                      className="pl-10 pr-10"
                       placeholder="Confirm your new password"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => togglePasswordVisibility("confirm")}
-                      className="absolute right-3 top-3 text-gray-400 hover:text-white"
+                      className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
                     >
                       {showPasswords.confirm ? (
                         <EyeOff className="h-4 w-4" />
@@ -512,11 +508,10 @@ export default function SettingsPage() {
                 <Button
                   type="submit"
                   disabled={isUpdatingPassword}
-                  className="bg-gradient-to-r from-red-700 to-red-800 hover:from-red-900 hover:to-pink-900 text-white"
                 >
                   {isUpdatingPassword ? (
                     <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2" />
                       Changing Password...
                     </>
                   ) : (
@@ -531,23 +526,23 @@ export default function SettingsPage() {
           </Card>
 
           {/* Security Notice */}
-          <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-white text-lg">
+              <CardTitle className="text-foreground text-lg">
                 Security Tips
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3 text-gray-300">
+              <div className="space-y-3 text-foreground/85">
                 <div className="flex items-start gap-3">
-                  <div className="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></div>
+                  <div className="w-2 h-2 bg-brand rounded-full mt-2 shrink-0"></div>
                   <p>
                     Use a strong password with at least 8 characters, including
                     letters, numbers, and symbols
                   </p>
                 </div>
                 <div className="flex items-start gap-3">
-                  <div className="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></div>
+                  <div className="w-2 h-2 bg-brand rounded-full mt-2 shrink-0"></div>
                   <p>
                     Never share your password with anyone or use the same
                     password for multiple accounts

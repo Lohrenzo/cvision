@@ -1,16 +1,25 @@
-import Link from "next/link";
-import React from "react";
+import type { Metadata } from "next"
+import Link from "next/link"
+import DotMatrixBackground from "@/components/dot-matrix-background"
 
-export default function ErrorPage() {
+export const metadata: Metadata = { title: "Sign-in problem · CVision" }
+
+export default function AuthErrorPage() {
   return (
-    <main className="min-h-[80vh] flex items-center justify-center flex-col p-4">
-      <h1 className="text-2xl font-bold mb-4">Authentication Error</h1>
-      <p className="text-gray-700">
-        There was an error during the authentication process. Please try again.
-      </p>
-      <Link href="/auth/signin" className="text-blue-500 hover:underline">
-        Go back to Sign In
-      </Link>
+    <main className="relative grid min-h-dvh place-items-center px-4">
+      <DotMatrixBackground />
+      <div className="w-full max-w-[400px] rounded-xl border border-border bg-card px-8 py-8 text-center shadow-[0_10px_40px_rgba(0,0,0,0.8)]">
+        <h1 className="text-[1.35rem] font-semibold tracking-tight">Something went wrong</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          We couldn&apos;t complete your sign-in. Please try again.
+        </p>
+        <Link
+          href="/auth/signin"
+          className="mt-6 inline-flex h-10 w-full items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+        >
+          Back to sign in
+        </Link>
+      </div>
     </main>
-  );
+  )
 }

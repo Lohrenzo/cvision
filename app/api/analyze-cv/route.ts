@@ -1,6 +1,29 @@
-import { generateText } from "ai"
+import { generateText, NoOutputGeneratedError, Output } from "ai"
 import { openai } from "@ai-sdk/openai"
+import { z } from "zod"
 import { type NextRequest, NextResponse } from "next/server"
+import { auth } from "@/auth"
+
+/**
+ * Shape of the analysis returned to the client.
+ * The model is constrained to this schema (structured output), so no JSON parsing is needed.
+ * OpenAI strict schemas don't allow optional fields, so every field is required.
+ */
+const analysisSchema = z.object({
+  overallScore: z.number().min(0).max(100).describe("Overall CV quality score, 0-100"),
+  matchPercentage: z.number().min(0).max(100).describe("How well the CV matches the job, 0-100"),
+  strengths: z.array(z.string()).describe("3-5 key strengths"),
+  weaknesses: z.array(z.string()).describe("3-5 areas for improvement"),
+  missingSkills: z.array(z.string()).describe("4-6 important skills missing from the CV"),
+  recommendations: z.array(z.string()).describe("4-6 specific, actionable recommendations"),
+  keywordMatch: z.object({
+    matched: z.array(z.string()).describe("Job-relevant keywords found in the CV"),
+    missing: z.array(z.string()).describe("Important keywords missing from the CV"),
+  }),
+  summary: z.string().describe("2-3 sentence executive summary of the analysis"),
+})
+
+export type CVAnalysisResult = z.infer<typeof analysisSchema>
 
 /**
  * CV Analysis API Route
@@ -12,18 +35,16 @@ import { type NextRequest, NextResponse } from "next/server"
  *   - jobDescription: string (optional) - Detailed job description
  *   - cvText: string - The CV content to analyze
  *
- * @returns JSON response with analysis results including:
- *   - overallScore: Overall match percentage
- *   - matchPercentage: Job relevance percentage
- *   - strengths: Array of CV strengths
- *   - weaknesses: Array of areas for improvement
- *   - missingSkills: Array of important missing skills
- *   - recommendations: Array of actionable recommendations
- *   - keywordMatch: Object with matched and missing keywords
- *   - summary: Executive summary of the analysis
+ * @returns JSON response matching analysisSchema
  */
 export async function POST(request: NextRequest) {
   try {
+    // Require an authenticated session
+    const session = await auth()
+    if (!session?.user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 })
+    }
+
     // Extract request data
     const { jobRole, jobDescription, cvText } = await request.json()
 
@@ -42,22 +63,7 @@ ${jobDescription ? `Job Description: ${jobDescription}` : ""}
 CV Content:
 ${cvText}
 
-Provide a comprehensive analysis in the following JSON format:
-{
-  "overallScore": <number 0-100>,
-  "matchPercentage": <number 0-100>,
-  "strengths": [<array of 3-5 key strengths>],
-  "weaknesses": [<array of 3-5 areas for improvement>],
-  "missingSkills": [<array of 4-6 important missing skills>],
-  "recommendations": [<array of 4-6 specific actionable recommendations>],
-  "keywordMatch": {
-    "matched": [<array of job-relevant keywords found in CV>],
-    "missing": [<array of important keywords missing from CV>]
-  },
-  "summary": "<2-3 sentence executive summary of the analysis>"
-}
-
-Focus on:
+Provide a comprehensive analysis. Focus on:
 1. Relevance to the specific job role
 2. Skills alignment
 3. Experience match
@@ -68,20 +74,13 @@ Focus on:
 Be thorough, constructive, and provide valuable insights that will help improve the CV's effectiveness for this role.
 `
 
-    // Generate analysis using AI
-    const { text } = await generateText({
+    // Generate a typed analysis using structured output
+    const { output: analysis } = await generateText({
       model: openai("gpt-4o"),
+      instructions: "You are a professional CV analyst and recruiter.",
       prompt,
-      system:
-        "You are a professional CV analyst. Always respond with valid JSON only, no additional text or formatting whatsoever, not even '```'.",
+      output: Output.object({ schema: analysisSchema, name: "cv_analysis" }),
     })
-
-    // console.log("CV Text: ", cvText)
-    // console.log("AI Generated Text: ", text)
-
-    // Parse the JSON response
-    const analysis = JSON.parse(text)
-    // console.log("Parsed JSON Text: ", analysis)
 
     // Check if user is authenticated to save analysis
     // const session = getSessionFromRequest(request)
@@ -107,9 +106,9 @@ Be thorough, constructive, and provide valuable insights that will help improve 
   } catch (error) {
     // console.error("CV analysis error:", error)
 
-    // Return appropriate error response
-    if (error instanceof SyntaxError) {
-      return NextResponse.json({ error: "Invalid response format from AI service" }, { status: 500 })
+    // The model didn't return a result matching the schema
+    if (NoOutputGeneratedError.isInstance(error)) {
+      return NextResponse.json({ error: "Invalid response format from AI service" }, { status: 502 })
     }
 
     return NextResponse.json({ error: "Failed to analyze CV. Please try again." }, { status: 500 })

@@ -119,7 +119,6 @@ const providers: Provider[] = [
             email: { type: "email", label: "Email" },
             username: { type: "text", label: "Username" },
             password: { type: "password", label: "Password" },
-            confirmPassword: { type: "password", label: "Confirm Password" },
             dob: { type: "date", label: "Date of Birth" },
         },
         authorize: async (credentials) => {

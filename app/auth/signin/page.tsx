@@ -1,27 +1,18 @@
-import { redirect } from "next/navigation";
-import { auth } from "@/auth";
-// import ErrorDisplay from "@/components/auth/error";
-import SignInForm from "@/components/auth/singnin";
+import type { Metadata } from "next"
+import { redirect } from "next/navigation"
+import { auth } from "@/auth"
+import AuthCard from "@/components/auth/auth-card"
+import SignInForm, { SignInSwitcher } from "@/components/auth/sign-in-form"
 
-async function SignInPage() {
-  const session = await auth();
+export const metadata: Metadata = { title: "Sign in · CVision" }
 
-  if (session?.user) {
-    redirect("/");
-  }
+export default async function SignInPage() {
+  const session = await auth()
+  if (session?.user) redirect("/home")
 
   return (
-    <main className="min-h-screen flex items-center justify-center">
-      <div className="border border-gray-700 shadow-lg shadow-blue-800/20 hover:shadow-blue-800/25 bg-black/30 backdrop-blur-lg p-4 rounded-md max-w-lg w-full grid place-items-center">
-        <h1 className="font-bold text-2xl text-center text-white">Sign In</h1>
-        <p className="text-sm text-center text-gray-400">
-          Welcome back! Please sign in to continue.
-        </p>
-        {/* <ErrorDisplay /> */}
-        <SignInForm />
-      </div>
-    </main>
-  );
+    <AuthCard title="Sign in to CVision" description="Welcome back. Sign in to continue." switcher={<SignInSwitcher />}>
+      <SignInForm />
+    </AuthCard>
+  )
 }
-
-export default SignInPage;
