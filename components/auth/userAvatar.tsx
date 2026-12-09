@@ -67,7 +67,7 @@ export default function UserAvatar({ session }: { session: any }) {
         />
       </button>
       {isOpen && (
-        <div className="absolute right-0 top-12 z-30 grid min-w-56 grid-cols-1 rounded-lg border border-border bg-card shadow-[0_10px_40px_rgba(0,0,0,0.8)]">
+        <div className="absolute right-0 top-12 z-30 grid min-w-56 grid-cols-1 rounded-lg border border-border bg-card shadow-[0_10px_40px_var(--elevated-shadow)]">
           <div className="w-full border-b border-border px-4 py-3 text-left text-sm">
             <p className="font-medium text-foreground">
               {session.user.username}

@@ -8,7 +8,7 @@ export default function AuthErrorPage() {
   return (
     <main className="relative grid min-h-dvh place-items-center px-4">
       <DotMatrixBackground />
-      <div className="w-full max-w-[400px] rounded-xl border border-border bg-card px-8 py-8 text-center shadow-[0_10px_40px_rgba(0,0,0,0.8)]">
+      <div className="w-full max-w-[400px] rounded-xl border border-border bg-card px-8 py-8 text-center shadow-[0_10px_40px_var(--elevated-shadow)]">
         <h1 className="text-[1.35rem] font-semibold tracking-tight">Something went wrong</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           We couldn&apos;t complete your sign-in. Please try again.

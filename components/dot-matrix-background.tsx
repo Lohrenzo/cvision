@@ -1,14 +1,16 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { isDarkNow, THEME_CHANGE_EVENT } from "@/lib/theme"
 
 /**
  * Full-screen animated dot grid used behind the landing and auth pages.
  *
  * Plain WebGL2 (no Three.js, nothing loaded from a CDN). Dots fade in from the
- * centre, then flicker slowly. One dot colour in six is the blue accent.
+ * centre, then flicker slowly. One dot colour in six is the blue accent. Dots are
+ * white on the dark theme and grey on the light one.
  * - prefers-reduced-motion: draws a single still frame and stops.
- * - No WebGL2: renders nothing, leaving the black page behind it.
+ * - No WebGL2: renders nothing, leaving the plain page behind it.
  */
 
 const VERTEX_SHADER = `#version 300 es
@@ -71,7 +73,9 @@ void main() {
 
 const OPACITIES = [0.3, 0.3, 0.3, 0.5, 0.5, 0.5, 0.8, 0.8, 0.8, 1.0]
 // Five white dot colours and one blue (#3b82f6) accent
-const COLORS = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.231, 0.51, 0.965]
+const DARK_COLORS = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.231, 0.51, 0.965]
+// Light theme: grey dots (softer than black on white) and the darker blue (#2563eb)
+const LIGHT_COLORS = [0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.145, 0.388, 0.922]
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string) {
   const shader = gl.createShader(type)
@@ -119,7 +123,9 @@ export default function DotMatrixBackground() {
     const uTime = u("u_time")
     const uResolution = u("u_resolution")
     gl.uniform1fv(u("u_opacities"), OPACITIES)
-    gl.uniform3fv(u("u_colors"), COLORS)
+    const uColors = u("u_colors")
+    const setColors = () => gl.uniform3fv(uColors, isDarkNow() ? DARK_COLORS : LIGHT_COLORS)
+    setColors()
     gl.uniform1f(u("u_total_size"), 20)
     gl.uniform1f(u("u_dot_size"), 6)
 
@@ -168,15 +174,26 @@ export default function DotMatrixBackground() {
       if (reducedMotion.matches) draw(10)
     }
 
+    // The theme can change while the page is open: from the device ("system") or another tab
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)")
+    const onThemeChange = () => {
+      setColors()
+      if (reducedMotion.matches) draw(10)
+    }
+
     resize()
     startOrStill()
     window.addEventListener("resize", onResize)
     reducedMotion.addEventListener("change", startOrStill)
+    systemDark.addEventListener("change", onThemeChange)
+    window.addEventListener(THEME_CHANGE_EVENT, onThemeChange)
 
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener("resize", onResize)
       reducedMotion.removeEventListener("change", startOrStill)
+      systemDark.removeEventListener("change", onThemeChange)
+      window.removeEventListener(THEME_CHANGE_EVENT, onThemeChange)
       gl.deleteBuffer(buffer)
       gl.deleteProgram(program)
       gl.deleteShader(vs)
@@ -187,8 +204,8 @@ export default function DotMatrixBackground() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-background">
       <canvas ref={canvasRef} className="absolute inset-0 size-full" />
-      {/* Vignette: darkens the centre so the card stays readable */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.75)_0%,rgba(0,0,0,0)_100%)]" />
+      {/* Vignette: fades the dots in the centre so the card stays readable */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,color-mix(in_srgb,var(--background)_75%,transparent)_0%,transparent_100%)]" />
     </div>
   )
 }

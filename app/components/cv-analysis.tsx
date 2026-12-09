@@ -89,9 +89,9 @@ export function CVAnalysis({
    * @returns string - Tailwind color class
    */
   const getScoreColor = (score: number): string => {
-    if (score >= 80) return "text-green-400";
-    if (score >= 60) return "text-yellow-400";
-    return "text-red-400";
+    if (score >= 80) return "text-success";
+    if (score >= 60) return "text-warning";
+    return "text-danger";
   };
 
   // /**
@@ -250,7 +250,7 @@ export function CVAnalysis({
             <Card>
               <CardHeader>
                 <CardTitle className="text-foreground flex items-center gap-2">
-                  <CheckCircleIcon weight="fill" className="size-5 text-green-400" aria-hidden="true" />
+                  <CheckCircleIcon weight="fill" className="size-5 text-success" aria-hidden="true" />
                   Key Strengths
                 </CardTitle>
                 <CardDescription className="text-muted-foreground">
@@ -261,7 +261,7 @@ export function CVAnalysis({
                 <div className="space-y-3">
                   {analysis.strengths.map((strength, index) => (
                     <div key={index} className="flex items-start gap-3">
-                      <CheckIcon weight="bold" className="size-4 text-green-400 mt-1 shrink-0" aria-hidden="true" />
+                      <CheckIcon weight="bold" className="size-4 text-success mt-1 shrink-0" aria-hidden="true" />
                       <p className="text-foreground/85">{strength}</p>
                     </div>
                   ))}
@@ -273,7 +273,7 @@ export function CVAnalysis({
             <Card>
               <CardHeader>
                 <CardTitle className="text-foreground flex items-center gap-2">
-                  <WarningCircleIcon weight="fill" className="size-5 text-yellow-400" aria-hidden="true" />
+                  <WarningCircleIcon weight="fill" className="size-5 text-warning" aria-hidden="true" />
                   Areas for Improvement
                 </CardTitle>
                 <CardDescription className="text-muted-foreground">
@@ -284,7 +284,7 @@ export function CVAnalysis({
                 <div className="space-y-3">
                   {analysis.weaknesses.map((weakness, index) => (
                     <div key={index} className="flex items-start gap-3">
-                      <MinusIcon weight="bold" className="size-4 text-yellow-400 mt-1 shrink-0" aria-hidden="true" />
+                      <MinusIcon weight="bold" className="size-4 text-warning mt-1 shrink-0" aria-hidden="true" />
                       <p className="text-foreground/85">{weakness}</p>
                     </div>
                   ))}
@@ -305,14 +305,14 @@ export function CVAnalysis({
               {/* Matched Keywords */}
               <div>
                 <h4 className="text-foreground font-semibold mb-3 flex items-center gap-2">
-                  <CheckCircleIcon weight="fill" className="size-4 text-green-400" aria-hidden="true" />
+                  <CheckCircleIcon weight="fill" className="size-4 text-success" aria-hidden="true" />
                   Matched Keywords
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {analysis.keywordMatch.matched.map((keyword, index) => (
                     <Badge
                       key={index}
-                      className="bg-green-500/10 text-green-400 border-green-500/30"
+                      className="bg-green-500/10 text-success border-green-500/30"
                     >
                       {keyword}
                     </Badge>
@@ -325,14 +325,14 @@ export function CVAnalysis({
               {/* Missing Keywords */}
               <div>
                 <h4 className="text-foreground font-semibold mb-3 flex items-center gap-2">
-                  <XCircleIcon weight="fill" className="size-4 text-red-400" aria-hidden="true" />
+                  <XCircleIcon weight="fill" className="size-4 text-danger" aria-hidden="true" />
                   Missing Keywords
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {analysis.keywordMatch.missing.map((keyword, index) => (
                     <Badge
                       key={index}
-                      className="bg-red-500/10 text-red-400 border-red-500/30"
+                      className="bg-red-500/10 text-danger border-red-500/30"
                     >
                       {keyword}
                     </Badge>

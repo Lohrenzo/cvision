@@ -1,5 +1,5 @@
 "use client"
-import { useId, useState } from "react"
+import { useId, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
 import { TabsContent } from "@/components/ui/tabs"
@@ -79,37 +79,36 @@ export default function CvUploader({ cvFile, setCvFile, setCvText }: Props) {
     const [error, setError] = useState<string | null>(null)
     const [isReading, setIsReading] = useState(false)
 
-    const fail = (input: HTMLInputElement, message: string) => {
+    const inputRef = useRef<HTMLInputElement>(null)
+    // Counts dragenter/dragleave pairs: moving over child elements fires both on the box
+    const dragDepth = useRef(0)
+    const [isDragging, setIsDragging] = useState(false)
+
+    const fail = (message: string) => {
         setError(message)
         toast.error(message)
         setCvFile(null)
         // Clear the input so choosing the same file again fires onChange
-        input.value = ""
+        if (inputRef.current) inputRef.current.value = ""
     }
 
     /**
-     * Handles file upload for PDF, Word (.docx) and text files.
-     * Extracts text content and updates the CV text state.
-     *
-     * @param event - File input change event
+     * Reads a PDF, Word (.docx) or text file, from the file picker or a drop,
+     * and puts its text in the CV text state.
      */
-    const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-        const input = event.currentTarget
-        const file = input.files?.[0]
-        if (!file) return
-
+    const processFile = async (file: File) => {
         setError(null)
 
         const kind = getCvFileKind(file)
 
         if (kind === "doc") {
-            return fail(input, "Older .doc files aren't supported. Please save your CV as .docx or PDF and try again.")
+            return fail("Older .doc files aren't supported. Please save your CV as .docx or PDF and try again.")
         }
         if (kind === "unsupported") {
-            return fail(input, "Please upload a PDF, Word (.docx) or TXT file.")
+            return fail("Please upload a PDF, Word (.docx) or TXT file.")
         }
         if (file.size > MAX_FILE_SIZE) {
-            return fail(input, `That file is too large. The maximum size is ${MAX_FILE_SIZE_MB} MB.`)
+            return fail(`That file is too large. The maximum size is ${MAX_FILE_SIZE_MB} MB.`)
         }
 
         setIsReading(true)
@@ -121,7 +120,6 @@ export default function CvUploader({ cvFile, setCvFile, setCvText }: Props) {
 
             if (!text) {
                 return fail(
-                    input,
                     "We couldn't find any text in that file. If it's a scanned document or an image, please paste your CV text instead.",
                 )
             }
@@ -131,24 +129,75 @@ export default function CvUploader({ cvFile, setCvFile, setCvText }: Props) {
             toast.success("CV uploaded")
         } catch (err) {
             console.error("Error processing file:", err)
-            fail(input, "We couldn't read that file. Please check it isn't corrupted or password-protected and try again.")
+            fail("We couldn't read that file. Please check it isn't corrupted or password-protected and try again.")
         } finally {
             setIsReading(false)
         }
     }
 
+    const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.currentTarget.files?.[0]
+        if (file) processFile(file)
+    }
+
+    /** Only react to files being dragged (not selected text or links) */
+    const hasFiles = (event: React.DragEvent) => event.dataTransfer.types.includes("Files")
+
+    const handleDragEnter = (event: React.DragEvent) => {
+        if (!hasFiles(event) || isReading) return
+        event.preventDefault()
+        dragDepth.current++
+        setIsDragging(true)
+    }
+
+    const handleDragOver = (event: React.DragEvent) => {
+        if (!hasFiles(event)) return
+        // Without this the browser won't fire drop, and opens the file instead
+        event.preventDefault()
+        event.dataTransfer.dropEffect = isReading ? "none" : "copy"
+    }
+
+    const handleDragLeave = (event: React.DragEvent) => {
+        if (!hasFiles(event)) return
+        dragDepth.current = Math.max(0, dragDepth.current - 1)
+        if (dragDepth.current === 0) setIsDragging(false)
+    }
+
+    const handleDrop = (event: React.DragEvent) => {
+        if (!hasFiles(event)) return
+        event.preventDefault()
+        dragDepth.current = 0
+        setIsDragging(false)
+        if (isReading) return
+
+        const files = event.dataTransfer.files
+        if (files.length > 1) {
+            toast("Only one file can be uploaded, so the first one was used.")
+        }
+        if (files[0]) processFile(files[0])
+    }
+
     return (
         <TabsContent value="upload" className="space-y-2">
-            <div className="border-2 border-dashed border-input rounded-lg p-8 text-center bg-background">
+            <div
+                onDragEnter={handleDragEnter}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
+                    isDragging ? "border-primary bg-primary/5" : "border-input bg-background"
+                }`}
+            >
                 <FileArrowUpIcon className="size-10 text-muted-foreground mx-auto mb-4" aria-hidden="true" />
                 <div className="space-y-2">
                     <label htmlFor={inputId} className="block text-foreground">
-                        Upload your CV
+                        {isDragging ? "Drop your CV to upload it" : "Upload your CV"}
                     </label>
                     <p id={hintId} className="text-sm text-muted-foreground">
-                        PDF, Word (.docx) or TXT, up to {MAX_FILE_SIZE_MB} MB
+                        Choose a file or drag it here. PDF, Word (.docx) or TXT, up to {MAX_FILE_SIZE_MB} MB
                     </p>
                     <Input
+                        ref={inputRef}
                         id={inputId}
                         name="cv-file"
                         type="file"
@@ -163,9 +212,9 @@ export default function CvUploader({ cvFile, setCvFile, setCvText }: Props) {
             </div>
             <div id={statusId} role="status" aria-live="polite" className="text-sm">
                 {isReading && <p className="text-foreground/85">Reading your CV…</p>}
-                {!isReading && error && <p className="text-red-400">✗ {error}</p>}
+                {!isReading && error && <p className="text-danger">✗ {error}</p>}
                 {!isReading && !error && cvFile && (
-                    <p className="text-green-400">✓ File uploaded: {cvFile.name}</p>
+                    <p className="text-success">✓ File uploaded: {cvFile.name}</p>
                 )}
             </div>
         </TabsContent>

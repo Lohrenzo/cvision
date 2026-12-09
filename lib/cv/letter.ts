@@ -3,6 +3,7 @@ import { z } from "zod"
 import { CV_MODEL } from "./analyze"
 import { removeUnsupportedClaims } from "./claims"
 import { untrusted, UNTRUSTED_INPUT_RULE } from "./untrusted"
+import { applySkills } from "../skills"
 import type { CvData } from "./schema"
 
 /**
@@ -210,13 +211,27 @@ ${untrusted("draft", letter.paragraphs.join("\n\n"))}`,
   return output.unsupported
 }
 
+/** What the cover-letter skills are told about the text, so they keep the letter's rules */
+const LETTER_SKILL_CONTEXT = {
+  kind: "the body paragraphs of a job applicant's cover letter, written in the first person (each part is one paragraph)",
+  rules: `- Keep the first person and the letter's English (UK unless it's clearly US). Contractions are fine.
+- Starting sentences with "I" is normal in a letter. Vary it, but don't twist sentences to avoid it.
+- Never add a claim about the candidate's skills, results, feelings or motives, or about the company.
+- Keep the total length about the same (250-380 words). No bullet points, headings, bold, dashes or questions.`,
+}
+
 /**
- * Writes a cover letter from the candidate's CV for a role. The draft is checked in code for
- * AI-sounding phrases and by a second model call for unsupported claims; if either finds
- * anything, those sentences are rewritten once. Any dashes left are replaced.
+ * Writes a cover letter from the candidate's CV for a role. The configured skills (see
+ * lib/skills/config.ts) rewrite the body, then it's checked in code for AI-sounding phrases
+ * and by a second model call for unsupported claims; if either finds anything, those
+ * sentences are rewritten once. Any dashes left are replaced.
  */
 export async function writeCoverLetter(input: CoverLetterInput): Promise<CoverLetter> {
   let letter = await generate(input)
+
+  // Skills (e.g. the humanizer) rewrite the body before the checks, so the fact-check also
+  // catches anything a skill changed
+  letter = { ...letter, paragraphs: await applySkills("coverLetter", letter.paragraphs, LETTER_SKILL_CONTEXT) }
 
   const tells = findAiTells(letter)
   const unsupported = await factCheck(letter, input).catch(() => [])

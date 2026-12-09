@@ -1,37 +1,55 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
-
 /*
-  CVision theme: monochrome dark (black page, #121212 surfaces, #222/#333 lines)
-  with blue as the single accent (focus rings, links, progress, icons).
-  The app is dark-only, so these values live on :root.
+  CVision theme: monochrome (black or white page, near-black or white surfaces, grey
+  lines) with blue as the single accent (focus rings, links, progress, icons).
+
+  Light, dark or system: every colour is light-dark(light value, dark value), picked by
+  the page's color-scheme. That follows <meta name="color-scheme">, which the server
+  renders from the user's choice on the settings page (see lib/theme.ts). "light dark"
+  means follow the device. Use these tokens rather than Tailwind's dark: variant.
 */
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  --background: #000000;
-  --foreground: #ededed;
-  --card: #121212;
-  --card-foreground: #ededed;
-  --popover: #121212;
-  --popover-foreground: #ededed;
-  --primary: #ededed;
-  --primary-foreground: #0a0a0a;
-  --secondary: #1a1a1a;
-  --secondary-foreground: #ededed;
-  --muted: #1a1a1a;
-  --muted-foreground: #8f8f8f;
-  --accent: #1f1f1f;
-  --accent-foreground: #ededed;
-  --destructive: #e5484d;
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  --background: light-dark(#fafafa, #000000);
+  --foreground: light-dark(#0a0a0a, #ededed);
+  --card: light-dark(#ffffff, #121212);
+  --card-foreground: var(--foreground);
+  --popover: light-dark(#ffffff, #121212);
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(#0a0a0a, #ededed);
+  --primary-foreground: light-dark(#fafafa, #0a0a0a);
+  --secondary: light-dark(#f0f0f0, #1a1a1a);
+  --secondary-foreground: var(--foreground);
+  --muted: light-dark(#f0f0f0, #1a1a1a);
+  --muted-foreground: light-dark(#616161, #8f8f8f);
+  --accent: light-dark(#ebebeb, #1f1f1f);
+  --accent-foreground: var(--foreground);
+  --destructive: light-dark(#dc2626, #e5484d);
   --destructive-foreground: #ffffff;
-  --border: #222222;
-  --input: #3a3a3a;
-  --ring: #3b82f6;
-  --brand: #3b82f6;
+  --border: light-dark(#e5e5e5, #222222);
+  --input: light-dark(#c9c9c9, #3a3a3a);
+  --ring: light-dark(#2563eb, #3b82f6);
+  --brand: light-dark(#2563eb, #3b82f6);
   --brand-foreground: #ffffff;
+  /* Status text (scores, upload results): darker shades on light so they stay readable */
+  --success: light-dark(#15803d, #4ade80);
+  --warning: light-dark(#a16207, #facc15);
+  --danger: light-dark(#b91c1c, #f87171);
+  /* Shadow under floating cards and menus: heavy on black, soft on white */
+  --elevated-shadow: light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.8));
   --radius: 0.5rem;
+
+  /* Native controls (radio buttons, checkboxes) use the brand blue */
+  accent-color: var(--brand);
 }
 
 @theme inline {
@@ -56,6 +74,9 @@
   --color-ring: var(--ring);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);

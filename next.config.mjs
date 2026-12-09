@@ -28,6 +28,11 @@ const nextConfig = {
   },
   // Don't advertise the framework in an X-Powered-By header
   poweredByHeader: false,
+  // The AI skills (skills/<name>/SKILL.md) are read from disk at runtime, so the server
+  // build must include them
+  outputFileTracingIncludes: {
+    "/*": ["./skills/**/*"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }]
   },

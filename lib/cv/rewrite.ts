@@ -4,6 +4,7 @@ import { analyzeCV, CV_MODEL, type CVAnalysisResult } from "./analyze"
 import { isEligibilityTerm, removeFlaggedText, removeUnsupportedClaims } from "./claims"
 import { cvToText } from "./format"
 import { untrusted, UNTRUSTED_INPUT_RULE } from "./untrusted"
+import { applySkills } from "../skills"
 import { cvSchema, type CvData } from "./schema"
 
 /** Score the rewrite aims for before it's returned. One extra revision pass at most. */
@@ -153,9 +154,21 @@ ${untrusted("draft", cvToText(cv))}`,
   return output.unsupported.filter((u) => u.text.trim())
 }
 
+/** What the CV-summary skills are told about the text, so they keep the CV's rules */
+const SUMMARY_SKILL_CONTEXT = {
+  kind: "the professional summary at the top of a CV (one part)",
+  rules: `- ATS software matches words literally: keep every job title, skill, tool and keyword exactly as written, including both forms of an acronym, e.g. "Search Engine Optimisation (SEO)".
+- No "I", "my" or "me": CV summaries are written without them. Keep 3-4 sentences and about the same length.
+- Keep the spelling (UK or US) as it is.
+- Never add a claim about the candidate's skills, results, years of experience or motives.
+- No clichés ("hard-working", "team player", "results-driven", "passionate", "proven track record"), dashes or questions.`,
+}
+
 /**
- * One rewrite. Unsupported eligibility claims are removed in code afterwards, whatever the
- * model did: the candidate's own CV, notes and confirmed skills are the only allowed source.
+ * One rewrite. The configured skills (see lib/skills/config.ts) rewrite the summary, then
+ * unsupported eligibility claims are removed in code, whatever the model did: the
+ * candidate's own CV, notes and confirmed skills are the only allowed source. The draft is
+ * scored and fact-checked after this, so those see the summary as the skills left it.
  */
 async function generateRewrite(args: PromptInput) {
   const { output } = await generateText({
@@ -165,6 +178,10 @@ async function generateRewrite(args: PromptInput) {
     prompt: prompt(args),
     output: Output.object({ schema: rewriteSchema, name: "cv_rewrite" }),
   })
+  if (output.cv.summary.trim()) {
+    const [summary] = await applySkills("cvSummary", [output.cv.summary], SUMMARY_SKILL_CONTEXT)
+    output.cv = { ...output.cv, summary }
+  }
   const source = [args.originalCV, args.notes ?? "", ...args.confirmedSkills].join("\n")
   const { value: cv, removed } = removeUnsupportedClaims(output.cv, source)
   return { ...output, cv, removed }

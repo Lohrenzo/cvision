@@ -23,7 +23,7 @@ type Props = {
 };
 
 const scoreColour = (score: number) =>
-  score >= 80 ? "text-green-400" : score >= 60 ? "text-yellow-400" : "text-red-400";
+  score >= 80 ? "text-success" : score >= 60 ? "text-warning" : "text-danger";
 
 /**
  * The rewritten CV: score change, what changed, template choice, PDF preview (with a

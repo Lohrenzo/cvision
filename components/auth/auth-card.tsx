@@ -22,7 +22,7 @@ export default function AuthCard({ title, description, children, switcher, wide 
       <DotMatrixBackground />
 
       <div
-        className={`w-full ${wide ? "max-w-[480px]" : "max-w-[400px]"} rounded-xl border border-border bg-card px-6 py-8 shadow-[0_10px_40px_rgba(0,0,0,0.8)] sm:px-8`}
+        className={`w-full ${wide ? "max-w-[480px]" : "max-w-[400px]"} rounded-xl border border-border bg-card px-6 py-8 shadow-[0_10px_40px_var(--elevated-shadow)] sm:px-8`}
       >
         <div className="flex flex-col items-center text-center">
           <Link href="/" aria-label="CVision home" className="mb-3 rounded-full">

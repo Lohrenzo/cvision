@@ -20,6 +20,7 @@ import Loading from "@/components/loading";
 import { handleUpdateUser } from "../actions/auth";
 import { PasswordInput } from "@/components/auth/form-parts";
 import DeleteAccount from "@/components/delete-account";
+import ThemeSetting from "@/components/theme-setting";
 import toast from "react-hot-toast";
 
 /**
@@ -386,6 +387,9 @@ export default function SettingsPage() {
               </form>
             </CardContent>
           </Card>
+
+          {/* Light / system / dark */}
+          <ThemeSetting />
 
           {/* Password Change */}
           <Card>
